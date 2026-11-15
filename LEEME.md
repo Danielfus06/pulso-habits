@@ -1,0 +1,104 @@
+# Pulso 1.1
+
+**Tu tiempo. Tu vida. Tu decisión.**
+
+App de hábitos para Android, con una versión de prueba para Windows. Diseño claro, blanco y azul vivo, sin cuentas ni anuncios.
+
+## Novedades de esta versión
+
+- **Tiempo personalizado:** junto a 25, 50 y 90 minutos, puedes elegir horas y minutos, desde 1 minuto hasta 24 horas. Pulso recuerda tu elección; el tiempo de una sesión activa no se cambia por accidente.
+- **Elegir aplicaciones:** abre el selector de Enfoque, busca por nombre, marca las apps y guarda. Cancelar conserva la selección anterior.
+- **Apps del dispositivo:** Android muestra las aplicaciones que pueden abrirse en tu perfil y utiliza la selección para el bloqueo real. Windows consulta las apps del menú Inicio para probar el selector y la pausa; la prueba no bloquea ni abre esos programas. Los tres ejemplos web originales siguen disponibles.
+- **Conserva tus datos:** la actualización usa el mismo almacenamiento que la versión anterior. En Android instala el APK como actualización, sin desinstalar Pulso. En Windows cierra la versión anterior y abre el nuevo .exe.
+
+## Empieza aquí
+
+### Windows
+
+Abre **`release/Pulso-Prueba-Windows-1.1.0.exe`**. Es portátil: no necesita instalar Node, Android Studio ni ninguna otra herramienta.
+
+Puedes crear hábitos y rutinas, registrar el uso del móvil, guardar frases y probar la pausa de un minuto. En **Enfoque → Probar**, el botón de entrar permanece bloqueado durante 60 segundos. Al finalizar, puedes abrir la web de la app en tu navegador.
+
+Esta versión no mide tu teléfono ni bloquea programas de Windows. El tiempo de uso se introduce manualmente desde la pantalla de inicio. Es un ejecutable de prueba sin certificado comercial de firma.
+
+### Android
+
+1. Copia **`release/Pulso-Android-1.1.apk`** a tu teléfono y ábrelo para instalarlo. Necesitas Android 8 o posterior.
+2. En Pulso, abre **Ajustes → Permisos de Android**.
+3. Activa **Tiempo de uso** para ver estadísticas de Instagram, TikTok y YouTube, junto con las nuevas apps que selecciones.
+4. Activa **Pausa sobre otras apps** para el servicio **Pulso · Pausa consciente**.
+5. En **Enfoque → Elegir aplicaciones**, busca y marca las apps que quieres proteger. Pulso, los ajustes, los lanzadores, los teclados y las apps de llamadas quedan fuera de la selección para mantener el acceso al teléfono.
+
+Pulso explica qué hace cada permiso antes de abrir los ajustes de Android. Algunas versiones de Android exigen permitir los ajustes restringidos de una app instalada desde un APK antes de activar su accesibilidad. La disponibilidad y los nombres exactos dependen del fabricante.
+
+## Qué incluye
+
+- **Hoy:** tiempo de scroll del día, límite diario, racha actual, hábitos completados y evolución semanal.
+- **Mis hábitos:** crear, editar, eliminar y marcar compromisos; hábitos de tabaco, alcohol, pantalla o cualquier otro objetivo. Motivo personal y rachas por días naturales.
+- **Mis rutinas:** mañana, tarde y noche, con horarios y marcas diarias. Los horarios organizan la lista; esta versión no envía recordatorios.
+- **Enfoque:** sesiones de 25, 50 o 90 minutos o una duración personalizada; selector de apps instaladas con búsqueda; protección por aplicación; registro de los impulsos que has decidido frenar.
+- **Mi progreso:** récord de racha, actividad de ocho semanas y frases favoritas.
+- **Ajustes:** nombre, límite de uso, tono amable/directo/duro, conexión de IA y exportación/importación de copias.
+
+Las rachas de hábitos se basan en tus marcas diarias; no se inventan días cumplidos. El registro de pantalla en Android procede del sistema y puede variar ligeramente según cómo el fabricante contabilice las actividades.
+
+## Cómo funciona la pausa en Android
+
+Al abrir una app seleccionada, Pulso muestra una pantalla encima con una frase y dos opciones:
+
+- **Cerrar y volver a lo mío:** vuelve al inicio del teléfono y registra el impulso frenado.
+- **Quiero entrar:** comienza una espera de **60 segundos**. El botón sigue desactivado hasta que termine. Después permite entrar durante **5 minutos**. Si continúas en la app al vencer ese acceso, vuelve a aparecer la pausa.
+
+La protección general permanece activa hasta desactivarla. Una sesión de enfoque activa la protección durante su duración y la desactiva al terminar. El contador nativo usa el reloj transcurrido del dispositivo, por lo que cambiar la hora del teléfono no acorta la espera.
+
+Esto es una barrera voluntaria para interrumpir el automatismo: puedes desactivar el servicio o desinstalar Pulso. No es un control parental ni un bloqueo contra manipulaciones. Solo bloquea las apps seleccionadas y disponibles en el perfil actual. No bloquea sitios web por separado, otros perfiles ni apps ocultas que Android no permita descubrir. Algunos fabricantes pueden detener servicios en segundo plano; comprueba la protección en tu móvil.
+
+## Frases con inteligencia artificial
+
+En **Ajustes → Palabras que van contigo**, introduce tu propia clave de OpenAI y el modelo disponible en tu cuenta. La opción inicial es `gpt-4.1-mini` y puedes cambiarla. La API requiere conexión, una clave válida y saldo/cuota disponibles; su facturación es independiente.
+
+En la tarjeta de frase de **Hoy**, pulsa el botón de otra frase, elige un hábito y selecciona **Generar con IA**. Se envían únicamente el nombre del hábito, su motivo, la racha y el tono elegido. No se envían los registros de uso, la copia de datos ni el nombre del usuario. Se solicita `store: false` a la API.
+
+Sin clave, Pulso ofrece frases incluidas, identificadas como **Inspiración Pulso · Sin IA**. No presenta esas frases como generación real. La pantalla nativa de bloqueo utiliza frases locales para funcionar sin conexión.
+
+La clave se cifra mediante el almacén de claves de Android o el cifrado del sistema de Windows. No aparece en las copias de seguridad. Desconectar IA elimina la clave de este dispositivo.
+
+## Datos y copias
+
+Los registros se guardan localmente. No hay sincronización automática entre Windows y Android. Para trasladarlos utiliza **Exportar copia** y **Importar copia**. La importación pide confirmar antes de sustituir los datos actuales. Desinstalar la app puede eliminar los datos; exporta una copia si quieres conservarlos.
+
+## Desarrollo
+
+La interfaz compartida está en `web/`, el ejecutable usa Electron en `desktop/` y la app Android nativa está en `android/`. El proyecto Android no depende de bibliotecas externas de interfaz.
+
+```text
+npm install
+npm start
+npm test
+npm run build:windows
+npm run build:android
+```
+
+Para Android: Android Studio, SDK 36 y Java 17 o superior. Puedes abrir la carpeta `android/` en Android Studio. El repositorio incluye Gradle Wrapper 8.13; no necesitas una instalación previa de Gradle. El script respeta `ANDROID_HOME` o `ANDROID_SDK_ROOT` y `JAVA_HOME`, y utiliza las ubicaciones habituales de Android Studio si no están definidas. El APK generado está firmado para pruebas, no publicado en Google Play.
+
+Pruebas adicionales:
+
+```text
+node tests/ui.cjs
+node tests/focus.cjs
+node tests/desktop.cjs
+node tests/android.cjs
+```
+
+La prueba Android requiere el emulador temporal `emulator-5560`, con YouTube instalado. No la ejecutes contra un teléfono personal: reinicia los datos de Pulso en ese emulador y configura sus permisos para la prueba.
+
+La integración de IA incluye pruebas de respuesta y errores con respuestas simuladas. No se ha realizado una petición de pago con una clave real.
+
+## Referencias de implementación
+
+- [Servicio de accesibilidad de Android](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService).
+- [Estadísticas de uso de Android](https://developer.android.com/reference/android/app/usage/UsageStatsManager).
+- [API Responses de OpenAI](https://developers.openai.com/api/reference/resources/responses/methods/create).
+
+- [Visibilidad de aplicaciones en Android](https://developer.android.com/training/package-visibility/declaring).
+- [Detección de apps de Inicio en Windows](https://learn.microsoft.com/en-us/powershell/module/startlayout/get-startapps).

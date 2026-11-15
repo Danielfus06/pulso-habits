@@ -1,0 +1,48 @@
+# Dependencies and generated builds
+node_modules/
+release/
+dist/
+coverage/
+android/.gradle/
+android/.kotlin/
+android/build/
+android/**/build/
+*.apk
+*.aab
+*.exe
+*.msi
+
+# Local SDK paths and editor settings
+android/local.properties
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Credentials, signing keys and personal backups
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+*.enc
+key.properties
+Pulso-copia-*.json
+
+# Test output, temporary publishing helpers and machine-specific files
+test-results/
+playwright-report/
+*.log
+*.tmp
+.local/
+.codex/
+.agents/
+
+# Curated screenshots in docs/screenshots/ ARE intentionally versioned.
+# The Gradle wrapper JAR is intentionally versioned for reproducible builds.

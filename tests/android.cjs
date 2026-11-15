@@ -1,0 +1,94 @@
+const { chromium } = require('playwright');
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const adbPath = path.join(process.env.LOCALAPPDATA,'Android/Sdk/platform-tools/adb.exe');
+const serial = 'emulator-5560';
+const adb = (...args)=>execFileSync(adbPath,['-s',serial,...args],{encoding:'utf8',timeout:30000}).trim();
+const sleep = ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function screenshot(name) { fs.writeFileSync('test-results/'+name,execFileSync(adbPath,['-s',serial,'exec-out','screencap','-p'],{timeout:10000,maxBuffer:12*1024*1024})); }
+// UiAutomator's shell dump suppresses accessibility services. Read the test app's
+// debug-only layout bounds and send real touch input without stopping its service.
+function tap(bounds) { assert.equal(bounds.length,4); adb('shell','input','tap',String(Math.round((bounds[0]+bounds[2])/2)),String(Math.round((bounds[1]+bounds[3])/2))); }
+function openYouTube() { adb('shell','monkey','-p','com.google.android.youtube','-c','android.intent.category.LAUNCHER','1'); }
+(async()=>{
+  assert.equal(adb('shell','getprop','sys.boot_completed'),'1','Emulator not ready');
+  console.log(adb('install','-r',path.resolve('release/Pulso-Android-1.1.apk')));
+  adb('shell','pm','clear','app.pulso.habits');
+  adb('shell','am','start','-n','app.pulso.habits/.MainActivity');
+  await sleep(2500);
+  adb('shell','appops','set','app.pulso.habits','GET_USAGE_STATS','allow');
+  adb('shell','settings','put','secure','enabled_accessibility_services','app.pulso.habits/app.pulso.habits.ProtectionService');
+  adb('shell','settings','put','secure','accessibility_enabled','1');
+  await sleep(2000);
+  let browser;
+  for (let attempt=0;attempt<15;attempt++) {
+    const pid = adb('shell','pidof','app.pulso.habits'); assert.match(pid,/^\d+$/);
+    adb('forward','tcp:9223','localabstract:webview_devtools_remote_'+pid);
+    try { browser = await chromium.connectOverCDP('http://127.0.0.1:9223',{timeout:3000}); break; }
+    catch(error) { if(attempt===14) throw error; await sleep(1000); }
+  }
+  const page = browser.contexts()[0].pages()[0]; await page.waitForSelector('h1');
+  const status = await page.evaluate(()=>JSON.parse(Android.status()));
+  assert.equal(status.platform,'android'); assert.equal(status.accessibility,true); assert.equal(status.usagePermission,true);
+  await page.getByRole('button',{name:'Completar Un día sin fumar',exact:true}).click();
+  const stored = await page.evaluate(()=>JSON.parse(Android.getState())); assert.equal(stored.habits[0].logs.length,1);
+  await page.reload(); assert.equal(await page.getByRole('button',{name:'Desmarcar Un día sin fumar',exact:true}).count(),1);
+  await page.evaluate(()=>Android.saveKey('pulso-test-key-not-real'));
+  assert.equal((await page.evaluate(()=>JSON.parse(Android.status()))).hasKey,true);
+  await page.evaluate(()=>Android.saveKey(''));
+  await page.locator('#mobile-nav button[data-view="focus"]').click();
+  const catalog = await page.evaluate(()=>JSON.parse(Android.listApps()).apps);
+  assert.ok(catalog.length > 3); assert.ok(!catalog.some(x=>['app.pulso.habits','com.android.settings','com.google.android.apps.nexuslauncher'].includes(x.packageName)));
+  const extra = ['com.google.android.deskclock','com.android.deskclock','com.google.android.calendar','com.android.chrome'].map(pkg=>catalog.find(x=>x.packageName===pkg)).find(Boolean);
+  assert.ok(extra,'A launchable app outside the initial three must be available');
+  await page.locator('[data-action="custom-duration"]').click(); await page.getByLabel('Horas',{exact:true}).fill('2'); await page.getByLabel('Minutos',{exact:true}).fill('17'); await page.getByRole('button',{name:'Usar este tiempo'}).click();
+  assert.equal(await page.locator('#focus-clock').innerText(),'02:17:00');
+  await page.getByRole('button',{name:'Elegir aplicaciones'}).click(); await page.getByLabel('Buscar aplicaciones').fill(extra.name);
+  await page.locator(`[data-pick-app="${extra.id}"]`).check(); await page.getByRole('button',{name:'Guardar selección'}).click();
+  assert.equal((await page.evaluate(()=>JSON.parse(Android.getState()))).apps[extra.id],true);
+  await page.getByRole('switch',{name:'Proteger YouTube',exact:true}).click();
+  await page.locator('#mobile-nav button[data-view="home"]').click();
+  screenshot('android-dashboard.png');
+  openYouTube(); await sleep(2500);
+  const diagnostics = ()=>{
+    const output = adb('shell','dumpsys','activity','service','app.pulso.habits/.ProtectionService');
+    const line = output.split(/\r?\n/).find(line=>line.trim().startsWith('{'));
+    assert.ok(line,'No native service diagnostics: '+output); return JSON.parse(line.trim());
+  };
+  let ui = await diagnostics(); screenshot('android-blocker.png');
+  assert.equal(ui.overlay,true,JSON.stringify(ui)); assert.equal(ui.blocked,'com.google.android.youtube');
+  screenshot('android-blocker.png');
+  tap(ui.closeBounds); await sleep(1500);
+  const afterClose = await diagnostics(); screenshot('android-after-close.png');
+  assert.equal(afterClose.overlay,false,JSON.stringify({before:ui,after:afterClose}));
+  openYouTube(); await sleep(1500); ui = await diagnostics();
+  tap(ui.enterBounds); await sleep(500);
+  ui = await diagnostics(); assert.match(ui.enterText,/Espera un momento/);
+  assert.equal(ui.enterEnabled,false,'Access must remain disabled while waiting');
+  screenshot('android-countdown.png');
+  console.log('PASS: Android boot, native persistence, encrypted key, actual app interception, close returns home. Waiting for the real 60-second gate.');
+  await sleep(30000);
+  ui = await diagnostics(); assert.equal(ui.enterEnabled,false); assert.ok(ui.remaining > 0);
+  console.log('PASS: native gate still blocks access midway through the minute.');
+  await sleep(30000);
+  ui = await diagnostics(); assert.match(ui.enterText,/Entrar durante 5 minutos/); assert.equal(ui.enterEnabled,true); assert.equal(ui.remaining,0);
+  tap(ui.enterBounds); await sleep(1200);
+  assert.equal((await diagnostics()).overlay,false);
+  adb('shell','am','start','-n','app.pulso.habits/.MainActivity'); await sleep(1000);
+  const pauses = await page.evaluate(()=>JSON.parse(Android.getPauses()));
+  assert.ok(pauses.some(p=>p.result==='avoided')); assert.ok(pauses.some(p=>p.result==='entered'));
+  assert.equal((await page.evaluate(()=>JSON.parse(Android.getState()))).focusMinutes,137);
+  adb('shell','monkey','-p',extra.packageName,'-c','android.intent.category.LAUNCHER','1'); await sleep(2000);
+  ui = diagnostics(); assert.equal(ui.overlay,true); assert.equal(ui.blocked,extra.packageName);
+  screenshot('android-custom-app-1.1.png'); tap(ui.closeBounds); await sleep(1500); assert.equal(diagnostics().overlay,false);
+  adb('shell','am','start','-n','app.pulso.habits/.MainActivity'); await sleep(1000);
+  await page.locator('#mobile-nav button[data-view="focus"]').click();
+  await page.getByRole('switch',{name:'Proteger '+extra.name,exact:true}).click();
+  adb('shell','monkey','-p',extra.packageName,'-c','android.intent.category.LAUNCHER','1'); await sleep(1500); assert.equal(diagnostics().overlay,false);
+  const runtime = adb('logcat','-d','-s','AndroidRuntime:E');
+  assert.ok(!runtime.includes('FATAL EXCEPTION'),'Android crashed: '+runtime);
+  await browser.close();
+  console.log('PASS: native minute completed; installed-app discovery, extra app selected and blocked, unselected app allowed, custom duration stored, no Android crashes.');
+})().catch(error=>{console.error(error);process.exit(1);});
