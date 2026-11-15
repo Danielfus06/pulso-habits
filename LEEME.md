@@ -1,10 +1,14 @@
-# Pulso 1.1
+# Pulso 1.2
 
 **Tu tiempo. Tu vida. Tu decisión.**
 
 App de hábitos para Android, con una versión de prueba para Windows. Diseño claro, blanco y azul vivo, sin cuentas ni anuncios.
 
 ## Novedades de esta versión
+
+- **Dos caminos:** en Mis hábitos → Nuevo hábito, elige Crear un hábito o Dejar un mal hábito o adicción. Escribe el objetivo concreto de hoy, el tipo, tu motivo y la hora. La opción Otro hábito o adicción admite cualquier objetivo propio.
+- **Celebra cada día:** al marcar un hábito o rutina aparece un símbolo animado, tu racha y una frase relacionada con el objetivo y tu motivo. Desmarcar no muestra la celebración y cerrar conserva el logro.
+- **Frases para tu logro:** el tono se elige en Ajustes. Sin IA se combinan frases locales aleatorias con tu objetivo y motivo. Con una clave conectada, completar el día genera automáticamente una frase mediante IA; si falla, se conserva la frase local y se indica. La animación respeta la opción del sistema de reducir movimiento.
 
 - **Tiempo personalizado:** junto a 25, 50 y 90 minutos, puedes elegir horas y minutos, desde 1 minuto hasta 24 horas. Pulso recuerda tu elección; el tiempo de una sesión activa no se cambia por accidente.
 - **Elegir aplicaciones:** abre el selector de Enfoque, busca por nombre, marca las apps y guarda. Cancelar conserva la selección anterior.
@@ -15,7 +19,7 @@ App de hábitos para Android, con una versión de prueba para Windows. Diseño c
 
 ### Windows
 
-Abre **`release/Pulso-Prueba-Windows-1.1.0.exe`**. Es portátil: no necesita instalar Node, Android Studio ni ninguna otra herramienta.
+Abre **`release/Pulso-Prueba-Windows-1.2.0.exe`**. Es portátil: no necesita instalar Node, Android Studio ni ninguna otra herramienta.
 
 Puedes crear hábitos y rutinas, registrar el uso del móvil, guardar frases y probar la pausa de un minuto. En **Enfoque → Probar**, el botón de entrar permanece bloqueado durante 60 segundos. Al finalizar, puedes abrir la web de la app en tu navegador.
 
@@ -23,7 +27,7 @@ Esta versión no mide tu teléfono ni bloquea programas de Windows. El tiempo de
 
 ### Android
 
-1. Copia **`release/Pulso-Android-1.1.apk`** a tu teléfono y ábrelo para instalarlo. Necesitas Android 8 o posterior.
+1. Copia **`release/Pulso-Android-1.2.apk`** a tu teléfono y ábrelo para instalarlo. Necesitas Android 8 o posterior.
 2. En Pulso, abre **Ajustes → Permisos de Android**.
 3. Activa **Tiempo de uso** para ver estadísticas de Instagram, TikTok y YouTube, junto con las nuevas apps que selecciones.
 4. Activa **Pausa sobre otras apps** para el servicio **Pulso · Pausa consciente**.
@@ -57,7 +61,7 @@ Esto es una barrera voluntaria para interrumpir el automatismo: puedes desactiva
 
 En **Ajustes → Palabras que van contigo**, introduce tu propia clave de OpenAI y el modelo disponible en tu cuenta. La opción inicial es `gpt-4.1-mini` y puedes cambiarla. La API requiere conexión, una clave válida y saldo/cuota disponibles; su facturación es independiente.
 
-En la tarjeta de frase de **Hoy**, pulsa el botón de otra frase, elige un hábito y selecciona **Generar con IA**. Se envían únicamente el nombre del hábito, su motivo, la racha y el tono elegido. No se envían los registros de uso, la copia de datos ni el nombre del usuario. Se solicita `store: false` a la API.
+En la tarjeta de frase de **Hoy**, pulsa el botón de otra frase, elige un hábito y selecciona **Generar con IA**. Al pedir una frase o completar un objetivo diario, se envían el objetivo, su motivo, la racha, el tipo de cambio y el tono elegido. En las celebraciones se indica además que el objetivo ya está cumplido. No se envían los registros de uso, la copia de datos ni el nombre del usuario. Se solicita `store: false` a la API.
 
 Sin clave, Pulso ofrece frases incluidas, identificadas como **Inspiración Pulso · Sin IA**. No presenta esas frases como generación real. La pantalla nativa de bloqueo utiliza frases locales para funcionar sin conexión.
 
@@ -86,6 +90,7 @@ Pruebas adicionales:
 ```text
 node tests/ui.cjs
 node tests/focus.cjs
+node tests/habits.cjs
 node tests/desktop.cjs
 node tests/android.cjs
 ```

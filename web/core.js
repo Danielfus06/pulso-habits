@@ -64,5 +64,22 @@
     build: { amable: ['Un paso pequeño sigue siendo un paso. Hoy también cuenta.'], directo: ['La persona que quieres ser se construye con lo que haces hoy.'], duro: ['Esperar a tener ganas también es una decisión. Haz el primer minuto, ahora.'] }
   };
   function localQuote(category, tone, index = Math.floor(Math.random() * 100)) { const list = (phrases[category] || phrases.build)[tone] || phrases.build.directo; return list[index % list.length]; }
-  return { day, shiftDay, streak, bestStreak, minutesLabel, remainingSeconds, durationMinutes, countdown, defaults, normalize, localQuote };
+  const habitKind = habit => habit.kind === 'quit' || ['quit','smoke','alcohol','screen'].includes(habit.category) ? 'quit' : 'build';
+  function completionQuote(habit, tone, index = Math.floor(Math.random() * 100)) {
+    const achievement = {
+      smoke: 'Hoy has cumplido tu objetivo con el tabaco. Un día más eligiendo tu libertad.',
+      alcohol: 'Hoy has cumplido tu compromiso con el alcohol. Tu decisión de cuidarte cuenta.',
+      screen: 'Hoy has recuperado tiempo de pantalla para tu vida. Tus sueños necesitan ese espacio.'
+    }[habit.category] || (habitKind(habit) === 'quit'
+      ? `Hoy has cumplido «${habit.name}». Un paso más para dejar atrás lo que te limita.`
+      : `Hoy has cumplido «${habit.name}». Así se construye la vida que quieres.`);
+    const endings = {
+      amable: ['No necesitas hacerlo perfecto para seguir avanzando.', 'Date crédito: este paso también merece celebrarse.', 'Hoy has hecho algo por ti. Mañana, paso a paso.', 'Tu constancia empieza en momentos como este.'],
+      directo: ['Hoy no se ha quedado en una intención. Lo has hecho.', 'No son solo ganas: hoy hay una acción que las respalda.', 'Recuerda este momento cuando dudes de tu próximo paso.', 'Cada día cuenta. Hoy has hecho que cuente a tu favor.'],
+      duro: ['Tus sueños no viven de promesas. Hoy les has dado hechos.', 'El tiempo no vuelve. Hoy has decidido no regalarlo.', 'Hoy has dejado de posponer tu vida. Que este paso sea el comienzo.', 'Que tu próximo paso hable tan claro como el de hoy.']
+    };
+    const list = endings[tone] || endings.directo;
+    return `${achievement} ${list[Math.abs(Math.floor(index)) % list.length]}${habit.why ? ` Tu motivo sigue ahí: ${habit.why}` : ''}`;
+  }
+  return { day, shiftDay, streak, bestStreak, minutesLabel, remainingSeconds, durationMinutes, countdown, defaults, normalize, localQuote, habitKind, completionQuote };
 });

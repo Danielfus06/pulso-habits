@@ -15,5 +15,5 @@ try {
     & $gradleExecutable --no-daemon assembleDebug
     if ($LASTEXITCODE -ne 0) { throw 'La compilación de Android ha fallado.' }
     New-Item -ItemType Directory -Force (Join-Path $projectRoot 'release') | Out-Null
-    Copy-Item -LiteralPath (Join-Path $projectRoot 'android\app\build\outputs\apk\debug\app-debug.apk') -Destination (Join-Path $projectRoot 'release\Pulso-Android-1.1.apk') -Force
+    Copy-Item -LiteralPath (Join-Path $projectRoot 'android\app\build\outputs\apk\debug\app-debug.apk') -Destination (Join-Path $projectRoot 'release\Pulso-Android-1.2.apk') -Force
 } finally { Pop-Location }

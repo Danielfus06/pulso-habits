@@ -8,7 +8,7 @@
 
 Pulso es un proyecto personal que ayuda a convertir los objetivos diarios en acciones pequeñas y a reducir el uso automático de aplicaciones. Combina seguimiento de hábitos, sesiones de enfoque y una pausa de 60 segundos antes de entrar en las apps que el usuario quiere limitar.
 
-La versión actual es **1.1**. La interfaz es compartida entre plataformas; el bloqueo y la medición automática del uso se integran de forma nativa en Android.
+La versión actual es **1.2**. La interfaz es compartida entre plataformas; el bloqueo y la medición automática del uso se integran de forma nativa en Android.
 
 ## Un vistazo a la app
 
@@ -17,6 +17,16 @@ La versión actual es **1.1**. La interfaz es compartida entre plataformas; el b
 Hábitos del día, rachas, tiempo de pantalla y frases para volver al objetivo.
 
 ![Panel principal de Pulso](docs/screenshots/dashboard.png)
+
+### Tu cambio, tu objetivo
+
+Al crear un objetivo puedes incorporar un hábito positivo o dejar cualquier mal hábito o adicción. Cada día cumplido tiene una celebración animada, un símbolo relacionado y una frase personal.
+
+<p align="center">
+  <img src="docs/screenshots/habit-choices.png" alt="Elección entre crear un hábito o dejar un mal hábito o adicción" width="290" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/celebration.png" alt="Celebración de un objetivo personal cumplido, con frase local sin IA" width="290" />
+</p>
 
 ### Enfoque a tu medida
 
@@ -38,7 +48,8 @@ Las capturas muestran la interfaz en sesiones de prueba. El selector ilustrado u
 
 | Función | Comportamiento |
 | --- | --- |
-| Hábitos | Crear objetivos, indicar un motivo personal, marcar los días cumplidos y consultar las rachas. |
+| Hábitos | Elegir entre crear un hábito o dejar uno malo, definir cualquier objetivo diario, indicar un motivo y consultar las rachas. |
+| Logros diarios | Animación con símbolo y racha, frases aleatorias adaptadas al objetivo y al tono; respeta la preferencia de reducir movimiento. |
 | Rutinas | Organizar acciones para la mañana, la tarde y la noche. |
 | Enfoque | Elegir tiempos predeterminados o una sesión de entre 1 minuto y 24 horas. |
 | Selector de apps | Buscar aplicaciones instaladas y guardar cuáles se quieren limitar. |
@@ -130,7 +141,7 @@ El repositorio contiene el código fuente; los ejecutables y los archivos de com
 
 La app funciona sin clave de IA gracias a una colección de frases locales, identificadas como **«Sin IA»**. Para generar frases nuevas, el usuario conecta su propia clave en Ajustes. La API puede tener un coste.
 
-Solo se envían el hábito elegido, el motivo, la racha y el tono al solicitar una frase. Los datos de uso y las copias de seguridad permanecen en el dispositivo. La clave no forma parte del código ni de las copias exportadas.
+Con la IA conectada, se genera una frase automáticamente al completar un objetivo diario, además de las solicitudes manuales. Se envían el objetivo, su motivo, la racha, el tipo de cambio y el tono; la petición de celebración indica que el objetivo ya se ha cumplido. Sin clave o si falla la generación, la celebración usa una frase local personalizada y lo indica. Los datos de uso y las copias de seguridad permanecen en el dispositivo. La clave no forma parte del código ni de las copias exportadas.
 
 ## Pruebas y estado del proyecto
 
@@ -138,16 +149,17 @@ Solo se envían el hábito elegido, el motivo, la racha y el tono al solicitar u
 npm test
 ```
 
-Las diez pruebas de lógica cubren rachas, fechas, validación del tiempo personalizado, persistencia, migración de datos y tratamiento de respuestas y errores de IA.
+Las doce pruebas de lógica cubren rachas, fechas, validación del tiempo personalizado, persistencia, migración de datos y tratamiento de respuestas y errores de IA.
 
 Con Chrome instalado y las dependencias preparadas:
 
 ```bash
 node tests/ui.cjs
 node tests/focus.cjs
+node tests/habits.cjs
 ```
 
-Se han comprobado también el ejecutable empaquetado de Windows y el servicio Android en un emulador, incluyendo la espera real del minuto y el bloqueo de YouTube y Reloj. El detalle está en [VALIDACION.md](VALIDACION.md).
+Android 1.2 se ha comprobado en un emulador, incluyendo los nuevos hábitos, la celebración, la espera real del minuto y el bloqueo de YouTube y Reloj. El ejecutable Windows 1.2 está generado, pero Device Guard impide verificar su arranque en el equipo de desarrollo; la prueba empaquetada de Windows superada corresponde a 1.1. El detalle está en [VALIDACION.md](VALIDACION.md).
 
 **Límites actuales:** el bloqueo es voluntario, no un control parental; Windows simula la pausa; no hay sincronización entre dispositivos ni recordatorios; el comportamiento de servicios en segundo plano puede variar por fabricante. La integración de IA se ha probado con respuestas simuladas, sin realizar peticiones de pago con una clave real. Los APK son de prueba y la app no está publicada en tiendas.
 

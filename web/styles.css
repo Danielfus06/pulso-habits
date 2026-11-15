@@ -16,3 +16,34 @@
 .picker-row:last-child{border-bottom:0}.picker-row>span:nth-child(2){flex:1;min-width:0}.picker-row strong{display:block;font-size:13px;font-weight:550;overflow-wrap:anywhere}.picker-row small{display:block;font-size:10px;color:var(--muted);margin-top:5px;line-height:1.5}
 .picker-row input{width:19px;height:19px;accent-color:var(--blue);flex-shrink:0}
 @media(max-width:720px){.duration-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:280px;margin-left:auto;margin-right:auto}.picker-list{max-height:36dvh}.app-control .text-button{margin-right:3px}.picker-row{padding:14px 0}}
+/* Intent selection and daily achievement */
+.habit-choices{display:grid;gap:14px;margin:24px 0 8px}
+.habit-choice{display:flex;align-items:center;gap:16px;width:100%;padding:22px 18px;text-align:left;border:1px solid #dce6f5;border-radius:20px;background:#f7faff;color:#172339;font:inherit;cursor:pointer;transition:background .2s,transform .2s}
+.habit-choice:hover{background:#eef4ff;transform:translateY(-2px)}
+.habit-choice>span:nth-child(2){flex:1;min-width:0}
+.habit-choice strong{display:block;font-size:17px;line-height:1.4}
+.habit-choice small{display:block;margin-top:7px;color:#57657c;line-height:1.5}
+.habit-choice>svg{width:20px;flex-shrink:0;color:#1765f5}
+.habit-choice .icon-box{flex-shrink:0}
+.celebration{position:relative;text-align:center;padding:10px 4px 2px}
+.celebration-close{position:absolute;right:-4px;top:-4px;z-index:1}
+.celebration-art{position:relative;display:grid;place-items:center;width:210px;height:174px;margin:0 auto 14px}
+.celebration-halo{position:absolute;width:148px;height:148px;border-radius:50%;background:#eaf3ff;animation:celebration-halo .8s ease-out both}
+.celebration-symbol.icon-box{position:relative;width:98px;height:98px;border-radius:30px;animation:celebration-pop .65s cubic-bezier(.2,.8,.2,1.2) both}
+.celebration-symbol>svg{width:48px;height:48px}
+.celebration-symbol b{position:absolute;bottom:-8px;right:-8px;display:grid;place-items:center;width:34px;height:34px;border:4px solid white;border-radius:50%;background:#13834c;color:white}
+.celebration-symbol b svg{width:20px;height:20px}
+.celebration h2{font-size:32px;letter-spacing:-1.1px;margin:12px 0 8px;line-height:1.15}
+.celebration-goal{color:#52617a;font-size:16px;line-height:1.5;overflow-wrap:anywhere;margin:0 0 16px}
+.celebration-streak{display:inline-flex;align-items:center;gap:6px;background:#fff2df;color:#9f4b00;border-radius:30px;padding:8px 12px;font-size:13px;font-weight:650}
+.celebration-streak svg{width:17px;height:17px}
+.celebration-message{margin:22px 0 24px}
+.celebration-quote{font-size:18px;line-height:1.6;color:#25324b;overflow-wrap:anywhere;margin:0 0 12px}
+.celebration-source{display:block;font-size:11px;color:#626e82;line-height:1.5}
+.celebration>.button{width:100%}
+.celebration-particle{position:absolute;width:7px;height:13px;background:#2675ff;border-radius:3px;animation:celebration-confetti .9s ease-out both}
+.particle-0{left:12%;top:20%;rotate:-25deg}.particle-1{right:12%;top:22%;background:#ffad28;rotate:30deg}.particle-2{left:4%;top:55%;background:#21bb7c;rotate:55deg}.particle-3{right:3%;top:58%;rotate:-50deg}.particle-4{left:27%;top:4%;background:#ffad28;rotate:-15deg}.particle-5{right:27%;top:5%;background:#21bb7c;rotate:65deg}.particle-6{left:18%;bottom:4%;rotate:45deg}.particle-7{right:18%;bottom:5%;background:#ffad28;rotate:-25deg}
+@keyframes celebration-pop{from{opacity:0;transform:translateY(20px) scale(.65)}to{opacity:1;transform:none}}
+@keyframes celebration-halo{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+@keyframes celebration-confetti{from{opacity:0;transform:translateY(25px) scale(.2)}60%{opacity:1}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.celebration *{animation:none!important}.habit-choice{transition:none}}

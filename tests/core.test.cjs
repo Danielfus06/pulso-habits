@@ -70,3 +70,25 @@ test('missing key, invalid key and empty AI responses never masquerade as genera
   await assert.rejects(generateQuote('x',{},async()=>({ok:false,status:401})),/válida/);
   await assert.rejects(generateQuote('x',{},async()=>({ok:true,json:async()=>({output:[]})})),/devuelto/);
 });
+
+test('custom quitting goals survive backup and have varied, personal completion messages',()=>{
+  const habit={id:'custom',name:'Un día sin morderme las uñas',category:'quit',kind:'quit',why:'Cuidar mis manos.',logs:[C.day()]};
+  const restored=C.normalize({...C.defaults(),habits:[habit]}).habits[0];
+  assert.equal(C.habitKind(restored),'quit');
+  assert.equal(C.habitKind(C.defaults().habits[0]),'quit');
+  for (const tone of ['amable','directo','duro']) {
+    const phrases=Array.from({length:4},(_,i)=>C.completionQuote(restored,tone,i));
+    assert.equal(new Set(phrases).size,4);
+    for (const phrase of phrases) {assert.ok(phrase.includes(habit.name));assert.ok(phrase.includes(habit.why));}
+  }
+});
+
+test('AI celebrates an already completed goal and carries its intention',async()=>{
+  let body;
+  await generateQuote('fake',{habit:'Leer',kind:'build',context:'completion'},async(url,opts)=>{
+    body=JSON.parse(opts.body);
+    return {ok:true,json:async()=>({output:[{content:[{type:'output_text',text:'Hoy has leído. Sigue construyendo.'}]}]})};
+  });
+  assert.match(body.instructions,/YA HA CUMPLIDO/);
+  assert.equal(JSON.parse(body.input).kind,'build');
+});

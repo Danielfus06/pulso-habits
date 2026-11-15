@@ -14,7 +14,7 @@ function tap(bounds) { assert.equal(bounds.length,4); adb('shell','input','tap',
 function openYouTube() { adb('shell','monkey','-p','com.google.android.youtube','-c','android.intent.category.LAUNCHER','1'); }
 (async()=>{
   assert.equal(adb('shell','getprop','sys.boot_completed'),'1','Emulator not ready');
-  console.log(adb('install','-r',path.resolve('release/Pulso-Android-1.1.apk')));
+  console.log(adb('install','-r',path.resolve('release/Pulso-Android-1.2.apk')));
   adb('shell','pm','clear','app.pulso.habits');
   adb('shell','am','start','-n','app.pulso.habits/.MainActivity');
   await sleep(2500);
@@ -33,7 +33,15 @@ function openYouTube() { adb('shell','monkey','-p','com.google.android.youtube',
   const status = await page.evaluate(()=>JSON.parse(Android.status()));
   assert.equal(status.platform,'android'); assert.equal(status.accessibility,true); assert.equal(status.usagePermission,true);
   await page.getByRole('button',{name:'Completar Un día sin fumar',exact:true}).click();
-  const stored = await page.evaluate(()=>JSON.parse(Android.getState())); assert.equal(stored.habits[0].logs.length,1);
+  await page.locator('.celebration').waitFor();
+  assert.match(await page.locator('.celebration-quote').innerText(),/tabaco/);
+  screenshot('android-celebration-1.2.png');
+  await page.getByRole('button',{name:'Seguir con mi día'}).click();
+  await page.getByRole('button',{name:'Nuevo hábito',exact:true}).click();
+  await page.getByRole('button',{name:'Dejar un mal hábito o adicción'}).click();
+  await page.getByLabel('¿Qué quieres dejar o reducir hoy?').fill('Un día sin morderme las uñas');
+  await page.getByRole('button',{name:'Empezar mi cambio'}).click();
+  const stored = await page.evaluate(()=>JSON.parse(Android.getState())); assert.equal(stored.habits[0].logs.length,1); assert.equal(stored.habits.at(-1).category,'quit');
   await page.reload(); assert.equal(await page.getByRole('button',{name:'Desmarcar Un día sin fumar',exact:true}).count(),1);
   await page.evaluate(()=>Android.saveKey('pulso-test-key-not-real'));
   assert.equal((await page.evaluate(()=>JSON.parse(Android.status()))).hasKey,true);
