@@ -116,6 +116,16 @@ Para generar el ejecutable portátil:
 npm run build:windows
 ```
 
+### Probar Android en el PC
+
+En Windows, abre **`Probar-Android.cmd`** con doble clic. Inicia un teléfono Android virtual independiente (`Pulso_Demo`), instala el APK generado y abre Pulso en una ventana. Es la app móvil real, no la simulación de Windows.
+
+Requiere Android Studio con Android Emulator, Platform Tools y una imagen Android x86_64 instalada. El APK debe estar en `release/Pulso-Android-1.2.apk`; se genera con `npm run build:android`. La primera apertura puede tardar unos minutos y el teléfono virtual ocupa varios GB.
+
+Los datos del teléfono se guardan en `.local/android-demo/`, fuera de Git. Cerrar y volver a abrir conserva los hábitos. Si ya está abierto, el acceso reutiliza ese teléfono. Solo instala en `emulator-5562` tras comprobar que es `Pulso_Demo`; no utiliza teléfonos físicos ni el emulador temporal de las pruebas.
+
+Para probar el bloqueo, activa los permisos desde **Ajustes → Permisos de Android** dentro de Pulso y elige aplicaciones en **Enfoque**. El bloqueo y las estadísticas corresponden únicamente a las apps del teléfono virtual. No hace falta iniciar sesión en Google para probar los hábitos.
+
 ### Android
 
 Requisitos: **JDK 17 o posterior**, Android SDK 36 y sus herramientas. Puedes abrir la carpeta `android/` en Android Studio. El repositorio incluye Gradle Wrapper para usar la versión de Gradle del proyecto.

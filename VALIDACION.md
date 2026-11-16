@@ -31,3 +31,12 @@ Comprobaciones realizadas el 15 de noviembre de 2026.
 - Son compilaciones de prueba, sin publicación en tiendas. El ejecutable de Windows no lleva firma comercial.
 
 Las capturas de verificación están en `test-results/`. Los datos que aparecen en las capturas proceden de pruebas y no se incluyen en los archivos entregados.
+
+## Entorno Android para el PC · 16 de noviembre de 2026
+
+- Creado y arrancado `Pulso_Demo` en una ventana visible mediante Android Emulator, con una imagen Android 36.1 x86_64 ya instalada.
+- Comprobado `Probar-Android.cmd`: arranque en frío, espera del inicio de Android, instalación del APK 1.2 y apertura de la app móvil. Si el teléfono está abierto, lo reutiliza.
+- Comprobados cierre y reapertura del emulador y actualización con `install -r`: hábitos, rutinas, nombre, tono, duración y selección de apps conservados. La comparación se realizó sobre los datos, independientemente del orden y formato del archivo interno de preferencias de Android.
+- El acceso comprueba el nombre del emulador antes de instalar y utiliza exclusivamente `emulator-5562`. No se ha ejecutado la prueba destructiva `tests/android.cjs` sobre este dispositivo persistente.
+- No se han activado automáticamente los permisos de accesibilidad o uso: el usuario los configura dentro del teléfono virtual cuando quiera probar el bloqueo. No se ha modificado la protección del teléfono personal.
+- El dispositivo, registros y datos permanecen en `.local/android-demo/`, excluidos de Git. No se requieren cambios en el código ni nuevos paquetes de la app.

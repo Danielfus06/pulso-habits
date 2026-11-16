@@ -25,6 +25,16 @@ Puedes crear hábitos y rutinas, registrar el uso del móvil, guardar frases y p
 
 Esta versión no mide tu teléfono ni bloquea programas de Windows. El tiempo de uso se introduce manualmente desde la pantalla de inicio. Es un ejecutable de prueba sin certificado comercial de firma.
 
+### Android en una ventana del PC
+
+Haz doble clic en **`Probar-Android.cmd`**, en la carpeta del proyecto. Se abre un teléfono virtual con la versión móvil de Pulso. Espera al primer arranque; los siguientes reutilizan sus datos.
+
+Puedes usar el ratón como si fuera tu dedo. Prueba hábitos, rutinas, celebraciones y enfoque. Para probar el bloqueo real, ve a **Ajustes → Permisos de Android** en Pulso, activa Tiempo de uso y Pausa sobre otras apps, y selecciona apps en Enfoque. Todo se limita al teléfono virtual.
+
+Cierra la ventana de Android cuando termines. Al abrir el acceso otra vez se conservan los hábitos. El teléfono está en `.local/android-demo/`: no borres esa carpeta si quieres conservar sus datos. No necesitas conectar tu móvil ni iniciar sesión en Google.
+
+El acceso requiere Android Studio, Android Emulator, Platform Tools, una imagen Android x86_64 y el APK en `release/`. Si falta algo, muestra un mensaje con lo que necesitas preparar.
+
 ### Android
 
 1. Copia **`release/Pulso-Android-1.2.apk`** a tu teléfono y ábrelo para instalarlo. Necesitas Android 8 o posterior.
