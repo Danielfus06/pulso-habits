@@ -3,7 +3,7 @@ $projectRoot = Split-Path $PSScriptRoot -Parent
 $sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } elseif ($env:ANDROID_SDK_ROOT) { $env:ANDROID_SDK_ROOT } else { Join-Path $env:LOCALAPPDATA 'Android\Sdk' }
 $emulator = Join-Path $sdk 'emulator\emulator.exe'
 $adb = Join-Path $sdk 'platform-tools\adb.exe'
-$apk = Join-Path $projectRoot 'release\Pulso-Android-1.2.apk'
+$apk = Join-Path $projectRoot 'release\Pulso-Android-1.3.apk'
 $avdName = 'Pulso_Demo'
 $serial = 'emulator-5562'
 $demoRoot = Join-Path $projectRoot '.local\android-demo'
@@ -21,7 +21,7 @@ try {
     foreach ($file in @($emulator,$adb)) {
         if (-not (Test-Path -LiteralPath $file)) { throw 'Falta Android Emulator o Platform Tools. Instalalos desde el SDK Manager de Android Studio.' }
     }
-    if (-not (Test-Path -LiteralPath $apk)) { throw 'Falta release/Pulso-Android-1.2.apk. Genera la app con npm run build:android.' }
+    if (-not (Test-Path -LiteralPath $apk)) { throw 'Falta release/Pulso-Android-1.3.apk. Genera la app con npm run build:android.' }
     $images = @(Get-ChildItem (Join-Path $sdk 'system-images') -Recurse -Filter 'system.img' -ErrorAction SilentlyContinue | Where-Object { $_.Directory.Name -eq 'x86_64' -and $_.Directory.Parent.Parent.Name -match '^android-(\d+)' -and [int]$Matches[1] -ge 26 } | Sort-Object FullName -Descending)
     if ($images.Count -eq 0) { throw 'Instala una imagen Android x86_64 (API 26 o posterior) desde Device Manager de Android Studio.' }
     New-Item -ItemType Directory -Path $deviceRoot -Force | Out-Null

@@ -20,10 +20,16 @@ final class UsageReader {
     }
     static JSONObject read(Context context) throws Exception {
         JSONObject result = new JSONObject(); if (!permitted(context)) return result;
+        Map<String,String> catalog = AppCatalog.selectable(context);
         Map<String,String> tracked = new HashMap<>(PACKAGES);
-        JSONObject config = new JSONObject(context.getSharedPreferences("pulso",Context.MODE_PRIVATE).getString("protection","{}"));
-        JSONObject selected = config.optJSONObject("apps");
-        if (selected != null) for (String pkg : AppCatalog.selectable(context).keySet()) if (selected.optBoolean(AppCatalog.id(pkg),false)) tracked.put(pkg,AppCatalog.id(pkg));
+        java.util.Set<String> social = new java.util.HashSet<>(PACKAGES.keySet());
+        java.util.Collections.addAll(social,"com.facebook.katana","com.facebook.lite","com.twitter.android","com.snapchat.android","com.reddit.frontpage","com.pinterest","com.ss.android.ugc.aweme","com.instagram.barcelona","tv.twitch.android.app");
+        JSONObject labels = new JSONObject();
+        for (String pkg : catalog.keySet()) {
+            tracked.put(pkg,AppCatalog.id(pkg));
+            try { if (context.getPackageManager().getApplicationInfo(pkg,0).category == android.content.pm.ApplicationInfo.CATEGORY_SOCIAL) social.add(pkg); } catch (Exception ignored) {}
+            if (social.contains(pkg)) labels.put(AppCatalog.id(pkg),catalog.get(pkg));
+        }
         UsageStatsManager manager = (UsageStatsManager) context.getSystemService(Context.USAGE_STATS_SERVICE);
         ZoneId zone = ZoneId.systemDefault(); LocalDate today = LocalDate.now();
         for (int days = 6; days >= 0; days--) {
@@ -32,27 +38,30 @@ final class UsageReader {
             long end = Math.min(System.currentTimeMillis(), date.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli());
             UsageEvents events = manager.queryEvents(date.minusDays(1).atStartOfDay(zone).toInstant().toEpochMilli(), end);
             UsageEvents.Event event = new UsageEvents.Event();
-            String foreground = null; long since = start;
-            Map<String, Long> totals = new HashMap<>();
+            UsageTimeline timeline = new UsageTimeline(start,end);
             while (events != null && events.hasNextEvent()) {
-                events.getNextEvent(event); int type = event.getEventType(); long timestamp = event.getTimeStamp();
-                if (type == UsageEvents.Event.ACTIVITY_RESUMED) {
-                    if (foreground != null) add(totals, tracked, foreground, Math.max(0, timestamp - Math.max(start, since)));
-                    foreground = tracked.containsKey(event.getPackageName()) ? event.getPackageName() : null;
-                    since = timestamp;
-                } else if ((type == UsageEvents.Event.ACTIVITY_PAUSED && event.getPackageName().equals(foreground)) || type == UsageEvents.Event.SCREEN_NON_INTERACTIVE || type == UsageEvents.Event.DEVICE_SHUTDOWN) {
-                    if (foreground != null) add(totals, tracked, foreground, Math.max(0, timestamp - Math.max(start, since)));
-                    foreground = null;
-                }
+                events.getNextEvent(event); int type=event.getEventType(); long time=event.getTimeStamp();
+                if (type == UsageEvents.Event.ACTIVITY_RESUMED) timeline.resume(event.getPackageName(),time);
+                else if (type == UsageEvents.Event.ACTIVITY_PAUSED) timeline.pause(event.getPackageName(),time);
+                else if (type == UsageEvents.Event.SCREEN_NON_INTERACTIVE) timeline.screen(false,time);
+                else if (type == UsageEvents.Event.SCREEN_INTERACTIVE) timeline.screen(true,time);
+                else if (type == UsageEvents.Event.KEYGUARD_SHOWN) timeline.lock(true,time);
+                else if (type == UsageEvents.Event.KEYGUARD_HIDDEN) timeline.lock(false,time);
+                else if (type == UsageEvents.Event.DEVICE_SHUTDOWN || type == UsageEvents.Event.DEVICE_STARTUP) timeline.shutdown(time);
             }
-            if (foreground != null) add(totals, tracked, foreground, Math.max(0,end - Math.max(start,since)));
-            JSONObject daily = new JSONObject();
-            for (String id : new java.util.HashSet<>(tracked.values())) daily.put(id, totals.getOrDefault(id,0L) / 60000.0);
+            timeline.finish();
+            JSONObject daily = new JSONObject(), socialApps = new JSONObject(); long socialMillis=0;
+            for (var entry : timeline.apps.entrySet()) {
+                String pkg=entry.getKey(), id=AppCatalog.id(pkg); double minutes=entry.getValue()/60000.0;
+                if (tracked.containsKey(pkg)) daily.put(id,daily.optDouble(id,0)+minutes);
+                if (social.contains(pkg)) { socialApps.put(id,socialApps.optDouble(id,0)+minutes); socialMillis+=entry.getValue(); }
+            }
+            for (String id : PACKAGES.values()) if (!daily.has(id)) daily.put(id,0);
+            daily.put("deviceTotal",timeline.deviceMillis/60000.0);
+            daily.put("socialTotal",socialMillis/60000.0);
+            daily.put("socialApps",socialApps); daily.put("socialLabels",labels);
             result.put(date.toString(),daily);
         }
         return result;
-    }
-    private static void add(Map<String,Long> totals, Map<String,String> tracked, String pkg, long milliseconds) {
-        String id = tracked.get(pkg); if (id != null) totals.put(id,totals.getOrDefault(id,0L)+milliseconds);
     }
 }

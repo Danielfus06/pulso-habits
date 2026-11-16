@@ -14,7 +14,7 @@ function tap(bounds) { assert.equal(bounds.length,4); adb('shell','input','tap',
 function openYouTube() { adb('shell','monkey','-p','com.google.android.youtube','-c','android.intent.category.LAUNCHER','1'); }
 (async()=>{
   assert.equal(adb('shell','getprop','sys.boot_completed'),'1','Emulator not ready');
-  console.log(adb('install','-r',path.resolve('release/Pulso-Android-1.2.apk')));
+  console.log(execFileSync(adbPath,['-s',serial,'install','-r',path.resolve('release/Pulso-Android-1.3.apk')],{encoding:'utf8',timeout:120000}).trim());
   adb('shell','pm','clear','app.pulso.habits');
   adb('shell','am','start','-n','app.pulso.habits/.MainActivity');
   await sleep(2500);
@@ -95,6 +95,18 @@ function openYouTube() { adb('shell','monkey','-p','com.google.android.youtube',
   await page.locator('#mobile-nav button[data-view="focus"]').click();
   await page.getByRole('switch',{name:'Proteger '+extra.name,exact:true}).click();
   adb('shell','monkey','-p',extra.packageName,'-c','android.intent.category.LAUNCHER','1'); await sleep(1500); assert.equal(diagnostics().overlay,false);
+  adb('shell','am','start','-n','app.pulso.habits/.MainActivity'); await sleep(1000);
+  await page.locator('#mobile-nav button[data-view="focus"]').click();
+  await page.getByRole('switch',{name:'Proteger YouTube',exact:true}).click();
+  const usage = await page.evaluate(()=>JSON.parse(Android.getUsage()));
+  const current = usage[await page.evaluate(()=>PulsoCore.day())];
+  assert.ok(current.deviceTotal > 0);
+  assert.ok(current.socialTotal >= 0 && current.socialTotal <= current.deviceTotal);
+  assert.ok(current.socialApps.youtube > 0,'YouTube usage must remain social after unselecting protection');
+  await page.evaluate(()=>onNativeResume());
+  await page.locator('#mobile-nav button[data-view="home"]').click();
+  assert.match(await page.locator('.social-donut').getAttribute('aria-label'),/Uso social/);
+  screenshot('android-insights-1.3.png');
   const runtime = adb('logcat','-d','-s','AndroidRuntime:E');
   assert.ok(!runtime.includes('FATAL EXCEPTION'),'Android crashed: '+runtime);
   await browser.close();

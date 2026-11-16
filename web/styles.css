@@ -47,3 +47,15 @@
 @keyframes celebration-halo{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
 @keyframes celebration-confetti{from{opacity:0;transform:translateY(25px) scale(.2)}60%{opacity:1}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.celebration *{animation:none!important}.habit-choice{transition:none}}
+/* Screen-time comparison and daily focus time */
+.insights-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:24px;margin:0 0 24px}
+.social-chart-layout{display:flex;align-items:center;gap:28px;padding:10px 0}
+.social-donut{flex:none;width:160px;height:160px;border-radius:50%;background:conic-gradient(#1765f5 var(--social-share),#dce5f5 0);display:grid;place-items:center}
+.social-donut>div{width:122px;height:122px;border-radius:50%;background:white;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px}
+.social-donut strong{font-size:31px;letter-spacing:-1px;color:#1765f5}
+.social-donut span{font-size:10px;color:#64748b}.empty-donut{background:#edf1f7}.empty-donut strong{color:#64748b}
+.social-legend{flex:1;min-width:0}.social-legend>div{display:flex;align-items:center;gap:8px;margin:15px 0;font-size:12px}.social-legend strong{margin-left:auto;white-space:nowrap}
+.social-legend i{width:9px;height:9px;border-radius:50%;flex:none}.social-dot{background:#1765f5}.other-dot{background:#dce5f5}.screen-total{border-top:1px solid #edf0f5;padding-top:16px;color:#64748b}
+.focus-earned{display:flex;align-items:center;gap:16px;margin:24px 0 12px}.focus-earned strong{font-size:34px;letter-spacing:-1px}.focus-summary>p{font-size:13px;color:#64748b;line-height:1.7}.focus-summary .section-note{font-size:11px}.focus-summary>.button{margin-top:10px}
+@media(max-width:1100px){.insights-grid{grid-template-columns:1fr}.social-chart-layout{max-width:460px}.focus-earned strong{font-size:30px}}
+@media(max-width:420px){.social-chart-layout{gap:16px}.social-donut{width:120px;height:120px}.social-donut>div{width:90px;height:90px}.social-donut strong{font-size:25px}.social-donut span{font-size:8px}.social-legend>div{font-size:10px;gap:5px}}

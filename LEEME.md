@@ -1,10 +1,14 @@
-# Pulso 1.2
+# Pulso 1.3
 
 **Tu tiempo. Tu vida. Tu decisión.**
 
 App de hábitos para Android, con una versión de prueba para Windows. Diseño claro, blanco y azul vivo, sin cuentas ni anuncios.
 
 ## Novedades de esta versión
+
+- **Gráfico circular:** en Hoy puedes ver qué parte del total de pantalla corresponde a apps sociales. En Android activa Ajustes → Permisos de Android → Tiempo de uso. Se consulta el propio dispositivo; si usas el emulador, son sus horas, no las de tu teléfono físico.
+- **Tiempo en enfoque:** suma lo que va transcurriendo de todas las sesiones del día. Una sesión de 25 minutos terminada a los 10 suma 10. Si cruza medianoche, cada día recibe su parte. Cerrar Pulso conserva la sesión hasta su final previsto. Es tiempo dedicado a las sesiones, no una garantía de tiempo de redes evitado.
+- **Prueba Windows accesible:** si Windows bloquea el EXE, abre `Probar-Windows.cmd` o el acceso «Pulso - Windows» del escritorio preparado en este equipo. Usa el navegador y permite probar el panel y las funciones locales con Node.js ya instalado. El uso del móvil se introduce manualmente; para bloqueo real y medición automática usa «Pulso - Android».
 
 - **Dos caminos:** en Mis hábitos → Nuevo hábito, elige Crear un hábito o Dejar un mal hábito o adicción. Escribe el objetivo concreto de hoy, el tipo, tu motivo y la hora. La opción Otro hábito o adicción admite cualquier objetivo propio.
 - **Celebra cada día:** al marcar un hábito o rutina aparece un símbolo animado, tu racha y una frase relacionada con el objetivo y tu motivo. Desmarcar no muestra la celebración y cerrar conserva el logro.
@@ -19,7 +23,9 @@ App de hábitos para Android, con una versión de prueba para Windows. Diseño c
 
 ### Windows
 
-Abre **`release/Pulso-Prueba-Windows-1.2.0.exe`**. Es portátil: no necesita instalar Node, Android Studio ni ninguna otra herramienta.
+**Si el EXE está bloqueado:** utiliza `Probar-Windows.cmd`. El EXE sigue sin una firma comercial de confianza; no es necesario desactivar la seguridad de Windows para usar esta vista previa. Los datos de la vista web se guardan aparte de Electron; puedes trasladar hábitos mediante las copias de exportación/importación. La conexión de IA y el catálogo de programas del PC requieren la versión nativa.
+
+Abre **`release/Pulso-Prueba-Windows-1.3.0.exe`**. Es portátil: no necesita instalar Node, Android Studio ni ninguna otra herramienta.
 
 Puedes crear hábitos y rutinas, registrar el uso del móvil, guardar frases y probar la pausa de un minuto. En **Enfoque → Probar**, el botón de entrar permanece bloqueado durante 60 segundos. Al finalizar, puedes abrir la web de la app en tu navegador.
 
@@ -37,7 +43,7 @@ El acceso requiere Android Studio, Android Emulator, Platform Tools, una imagen 
 
 ### Android
 
-1. Copia **`release/Pulso-Android-1.2.apk`** a tu teléfono y ábrelo para instalarlo. Necesitas Android 8 o posterior.
+1. Copia **`release/Pulso-Android-1.3.apk`** a tu teléfono y ábrelo para instalarlo. Necesitas Android 8 o posterior.
 2. En Pulso, abre **Ajustes → Permisos de Android**.
 3. Activa **Tiempo de uso** para ver estadísticas de Instagram, TikTok y YouTube, junto con las nuevas apps que selecciones.
 4. Activa **Pausa sobre otras apps** para el servicio **Pulso · Pausa consciente**.
@@ -47,7 +53,7 @@ Pulso explica qué hace cada permiso antes de abrir los ajustes de Android. Algu
 
 ## Qué incluye
 
-- **Hoy:** tiempo de scroll del día, límite diario, racha actual, hábitos completados y evolución semanal.
+- **Hoy:** uso social del día, gráfico circular frente al total del móvil, tiempo acumulado de enfoque, límite diario, racha, hábitos completados y evolución semanal.
 - **Mis hábitos:** crear, editar, eliminar y marcar compromisos; hábitos de tabaco, alcohol, pantalla o cualquier otro objetivo. Motivo personal y rachas por días naturales.
 - **Mis rutinas:** mañana, tarde y noche, con horarios y marcas diarias. Los horarios organizan la lista; esta versión no envía recordatorios.
 - **Enfoque:** sesiones de 25, 50 o 90 minutos o una duración personalizada; selector de apps instaladas con búsqueda; protección por aplicación; registro de los impulsos que has decidido frenar.
@@ -101,6 +107,7 @@ Pruebas adicionales:
 node tests/ui.cjs
 node tests/focus.cjs
 node tests/habits.cjs
+node tests/insights.cjs
 node tests/desktop.cjs
 node tests/android.cjs
 ```

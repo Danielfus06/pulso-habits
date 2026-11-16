@@ -30,6 +30,7 @@ const paths = {
 };
 const icon = name => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name] || paths.spark}"/></svg>`;
 const appNames = { instagram:'Instagram', tiktok:'TikTok', youtube:'YouTube' };
+const usageName = id => id === 'otherSocial' ? 'Otras apps sociales' : state.usage[C.day()]?.socialLabels?.[id] || appName(id);
 const appName = id => state?.appLabels?.[id] || appNames[id] || id;
 const appIcon = id => {
   const item = deviceApps.find(x=>x.id === id);
@@ -72,8 +73,17 @@ async function refreshNative() {
   } catch { toast('No se pudo actualizar la información del dispositivo.'); }
 }
 function toast(text) { $('#toast').textContent = text; $('#toast').classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => $('#toast').classList.remove('show'), 4500); }
-function total(day = C.day()) { const u = state.usage[day] || {}; return Object.entries(u).reduce((sum,[k,v]) => sum + (k !== 'source' && Number.isFinite(Number(v)) ? Math.max(0,Number(v)) : 0), 0); }
-function trackedIds() { return [...new Set([...Object.keys(appNames), ...Object.keys(state.apps).filter(id=>state.apps[id]), ...Object.keys(state.usage[C.day()] || {}).filter(id=>id !== 'source')])]; }
+function total(date = C.day()) { return C.usageBreakdown(state.usage[date]).social; }
+function trackedIds() { return ['instagram','tiktok','youtube','otherSocial']; }
+function focusSummary() {
+  return `<section class="card panel focus-summary"><div class="panel-title"><h2>Tu tiempo en enfoque</h2><span class="tag">Hoy</span></div><div class="focus-earned"><span class="icon-box green">${icon('leaf')}</span><strong data-focus-today>0 min</strong></div><p>Tiempo que has dedicado a desconectar.</p><p class="section-note">Suma el tiempo transcurrido de tus sesiones de hoy, incluso al cerrar Pulso. Si terminas antes, solo cuenta hasta ese momento. Es tiempo de sesiones, no una medida exacta del uso que has evitado.</p>${button('Dedicarme un rato '+icon('arrow'),'go-focus','soft')}</section>`;
+}
+function socialOverview() {
+  const record = state.usage[C.day()] || {};
+  const permitted = nativeStatus.platform !== 'android' || nativeStatus.usagePermission;
+  const u = C.usageBreakdown(permitted ? record : {}), known = u.device !== null;
+  return `<section class="card panel social-overview"><div class="panel-title"><h2>¿Dónde va tu tiempo?</h2><span class="tag">Hoy</span></div><div class="social-chart-layout"><div class="social-donut ${known && u.device > 0 ? '' : 'empty-donut'}" style="--social-share:${known ? u.percent : 0}%" role="img" aria-label="${known ? `Uso social: ${u.percent}% del total, ${C.minutesLabel(u.social)} de ${C.minutesLabel(u.device)}` : 'Sin total de pantalla disponible; porcentaje desconocido'}"><div><strong>${known ? u.percent+'%' : '—'}</strong><span>en apps sociales</span></div></div><div class="social-legend"><div><i class="social-dot"></i><span>Social</span><strong data-social-minutes="${u.social}">${C.minutesLabel(u.social)}</strong></div><div><i class="other-dot"></i><span>Resto del móvil</span><strong>${known ? C.minutesLabel(u.other) : '—'}</strong></div><div class="screen-total"><span>Pantalla total</span><strong>${known ? C.minutesLabel(u.device) : 'Sin datos'}</strong></div></div></div><p class="section-note">${!permitted ? 'Activa Tiempo de uso en Ajustes para consultar este dispositivo.' : !known ? 'Registra también el total del móvil para calcular el porcentaje.' : u.device === 0 ? 'Todavía no hay tiempo de pantalla registrado hoy.' : 'Social incluye YouTube, TikTok, Instagram y otras redes reconocidas por Android, estén o no bloqueadas.'}</p><p class="usage-caption">${usageSource()}</p></section>`;
+}
 function focusApps() { return [...new Set([...Object.keys(appNames), ...Object.keys(state.apps).filter(id=>state.apps[id])])]; }
 function canPreview(id) { return nativeStatus.platform === 'android' ? catalogLoaded && deviceApps.some(x=>x.id === id) : nativeStatus.platform !== 'windows' || Object.hasOwn(appNames,id) || id.startsWith('win:'); }
 function durationControls(running) {
@@ -126,13 +136,13 @@ const button = (label, action, style = '', extra = '') => `<button class="button
 const sectionTitle = (title, subtitle, action = '') => `<div class="page-title"><div><h1>${title}</h1><p class="subtitle">${subtitle}</p></div>${action}</div>`;
 function renderNav() {
   const items = [['home','home','Hoy'],['habits','grid','Mis hábitos'],['focus','focus','Enfoque'],['progress','chart','Mi progreso']];
-  $('#sidebar').innerHTML = `<div class="brand"><img src="icon.svg" alt=""><span>pulso</span><span>®</span></div><nav class="nav-list" aria-label="Navegación principal">${items.map(([id,ic,label]) => `<button class="nav-button ${view === id ? 'active' : ''}" data-view="${id}" ${view === id ? 'aria-current="page"' : ''}>${icon(ic)}<span>${label}</span></button>`).join('')}</nav><div class="sidebar-bottom"><div class="side-note">${icon('leaf')}<strong>Un poco mejor. Cada día.</strong><p>Los grandes cambios empiezan con pequeñas decisiones.</p></div><button class="nav-button ${view === 'settings' ? 'active' : ''}" data-view="settings">${icon('settings')}<span>Ajustes</span></button><div class="side-footer">PULSO 1.2 · HECHO PARA TI</div></div>`;
+  $('#sidebar').innerHTML = `<div class="brand"><img src="icon.svg" alt=""><span>pulso</span><span>®</span></div><nav class="nav-list" aria-label="Navegación principal">${items.map(([id,ic,label]) => `<button class="nav-button ${view === id ? 'active' : ''}" data-view="${id}" ${view === id ? 'aria-current="page"' : ''}>${icon(ic)}<span>${label}</span></button>`).join('')}</nav><div class="sidebar-bottom"><div class="side-note">${icon('leaf')}<strong>Un poco mejor. Cada día.</strong><p>Los grandes cambios empiezan con pequeñas decisiones.</p></div><button class="nav-button ${view === 'settings' ? 'active' : ''}" data-view="settings">${icon('settings')}<span>Ajustes</span></button><div class="side-footer">PULSO 1.3 · HECHO PARA TI</div></div>`;
   $('#mobile-nav').innerHTML = [...items,['settings','settings','Ajustes']].map(([id,ic,label]) => `<button data-view="${id}" class="${view === id ? 'active' : ''}" ${view === id ? 'aria-current="page"' : ''}>${icon(ic)}${id === 'habits' ? 'Hábitos' : id === 'progress' ? 'Progreso' : label}</button>`).join('');
 }
 function render() {
   renderNav();
   const date = new Intl.DateTimeFormat('es', { weekday:'long', day:'numeric', month:'long' }).format(new Date());
-  $('#main').innerHTML = `<header class="main-header"><div class="mobile-brand"><img src="icon.svg" alt="">pulso</div><span class="date-label">${date}</span><div class="header-right"><span class="version-pill">${nativeStatus.platform === 'android' ? 'ANDROID · 1.2' : 'VERSIÓN DE PRUEBA'}</span><button class="avatar" data-view="settings" aria-label="Abrir ajustes">${e(state.name ? state.name.slice(0,2).toUpperCase() : 'TÚ')}</button></div></header>${({home:homeView, habits:habitsView, focus:focusView, progress:progressView, settings:settingsView}[view] || homeView)()}<div class="bottom-message">${icon('lock')}Tu progreso se guarda en este dispositivo.</div>`;
+  $('#main').innerHTML = `<header class="main-header"><div class="mobile-brand"><img src="icon.svg" alt="">pulso</div><span class="date-label">${date}</span><div class="header-right"><span class="version-pill">${nativeStatus.platform === 'android' ? 'ANDROID · 1.3' : 'VERSIÓN DE PRUEBA'}</span><button class="avatar" data-view="settings" aria-label="Abrir ajustes">${e(state.name ? state.name.slice(0,2).toUpperCase() : 'TÚ')}</button></div></header>${({home:homeView, habits:habitsView, focus:focusView, progress:progressView, settings:settingsView}[view] || homeView)()}<div class="bottom-message">${icon('lock')}Tu progreso se guarda en este dispositivo.</div>`;
   updateFocusClock();
 }
 function homeView() {
@@ -140,15 +150,15 @@ function homeView() {
   const greeting = h < 12 ? 'Buenos días' : h < 20 ? 'Buenas tardes' : 'Buenas noches';
   return `${sectionTitle(`${greeting}${state.name ? ', '+e(state.name) : ''}.`, 'Hoy es un buen día para elegirte.',button(icon('plus')+' Nuevo hábito','new-habit'))}
   <section class="hero"><div class="hero-copy"><div class="eyebrow">MENOS PILOTO AUTOMÁTICO. MÁS TÚ.</div><h2>Tu tiempo.<br>Tu vida. Tu decisión.</h2><p>No se trata de hacer más. Se trata de hacer espacio para lo que de verdad importa.</p>${button('Encuentra tu enfoque '+icon('arrow'),'go-focus','primary')}</div><div class="hero-art" aria-hidden="true"><div class="orbit second"></div><div class="orbit"></div><div class="orb"></div><div class="spark"></div><div class="spark small"></div><div class="float-tag">${icon('check')}Un paso más cerca de ti</div></div></section>
-  ${metrics()}
+  ${metrics()}<div class="insights-grid">${socialOverview()}${focusSummary()}</div>
   <div class="dashboard-grid"><div class="stack"><section class="card panel"><div class="panel-title"><h2>Tus hábitos de hoy</h2><button class="text-button" data-view="habits">Ver todos ${icon('arrow')}</button></div>${state.habits.length ? state.habits.slice(0,4).map(habitRow).join('') : '<div class="empty">Tu próximo cambio empieza aquí.<br>Crea tu primer hábito.</div>'}<p class="section-note">${dailyCompleted() === state.habits.length && state.habits.length ? 'Todo hecho por hoy. Disfruta de este pequeño gran logro.' : 'Cada pequeño sí a ti mismo cuenta.'}</p></section>
-  <section class="card panel"><div class="panel-title"><h2>Tu tiempo en pantalla</h2><span class="tag">Últimos 7 días</span></div>${chart()}<p class="chart-empty">${Object.keys(state.usage).length ? 'Tus aplicaciones · tiempo diario' : 'Tu historial aparecerá al registrar el primer día.'}</p></section></div>
+  <section class="card panel"><div class="panel-title"><h2>Tu uso social</h2><span class="tag">Últimos 7 días</span></div>${chart()}<p class="chart-empty">${Object.keys(state.usage).length ? 'Apps sociales · tiempo diario' : 'Tu historial aparecerá al registrar el primer día.'}</p></section></div>
   <div class="stack">${quoteCard()}<section class="card panel"><div class="panel-title"><h2>Menos scroll, más vida</h2><span class="tag">Hoy</span></div>${usageRows()}<p class="usage-caption">${usageSource()}</p><button class="text-button" data-action="${nativeStatus.platform === 'android' ? 'go-settings' : 'log-usage'}">${nativeStatus.platform === 'android' ? 'Gestionar permisos' : 'Registrar tiempo de uso'} ${icon('arrow')}</button></section></div></div>`;
 }
 function metrics() {
   const used = total(), best = maxStreak(), count = dailyCompleted();
   const hours = Math.floor(used/60), mins = Math.floor(used%60);
-  return `<section class="metrics"><div class="card metric"><div class="metric-head">${icon('phone')}Tiempo de scroll</div><div class="metric-value">${hours}<small>h</small> ${mins}<small>min</small></div><div class="metric-foot ${used < state.goal ? 'positive' : ''}">${icon('down')}${used ? (used < state.goal ? 'Por debajo de tu límite' : 'Es hora de desconectar') : 'Aún sin uso registrado'}</div><div class="mini-progress"><i style="width:${Math.min(100,used/state.goal*100)}%"></i></div></div><div class="card metric"><div class="metric-head">${icon('fire')}Tu mejor racha actual</div><div class="metric-value">${best}<small>${best === 1 ? 'día' : 'días'}</small></div><div class="metric-foot">${best ? 'Sigue construyendo tu cambio' : 'Tu primer día empieza hoy'}</div></div><div class="card metric"><div class="metric-head">${icon('check')}Hábitos completados</div><div class="metric-value">${count}<small>/ ${state.habits.length}</small></div><div class="metric-foot ${count ? 'positive' : ''}">${count ? 'Cada decisión suma' : 'Un paso pequeño es suficiente'}</div><div class="mini-progress"><i style="width:${state.habits.length ? count/state.habits.length*100 : 0}%"></i></div></div></section>`;
+  return `<section class="metrics"><div class="card metric"><div class="metric-head">${icon('phone')}Uso social</div><div class="metric-value">${hours}<small>h</small> ${mins}<small>min</small></div><div class="metric-foot ${used < state.goal ? 'positive' : ''}">${icon('down')}${used ? (used < state.goal ? 'Por debajo de tu límite' : 'Es hora de desconectar') : 'Aún sin uso registrado'}</div><div class="mini-progress"><i style="width:${Math.min(100,used/state.goal*100)}%"></i></div></div><div class="card metric"><div class="metric-head">${icon('fire')}Tu mejor racha actual</div><div class="metric-value">${best}<small>${best === 1 ? 'día' : 'días'}</small></div><div class="metric-foot">${best ? 'Sigue construyendo tu cambio' : 'Tu primer día empieza hoy'}</div></div><div class="card metric"><div class="metric-head">${icon('check')}Hábitos completados</div><div class="metric-value">${count}<small>/ ${state.habits.length}</small></div><div class="metric-foot ${count ? 'positive' : ''}">${count ? 'Cada decisión suma' : 'Un paso pequeño es suficiente'}</div><div class="mini-progress"><i style="width:${state.habits.length ? count/state.habits.length*100 : 0}%"></i></div></div></section>`;
 }
 function habitRow(h) {
   const done = h.logs.includes(C.day()), streak = C.streak(h.logs);
@@ -158,8 +168,13 @@ function quoteCard() {
   const saved = state.favorites.includes(quote.text);
   return `<section class="quote-card"><div class="quote-top">${icon('spark')}Una pausa para pensar</div><p class="quote-text">“${e(quote.text)}”</p><div class="quote-bottom"><span class="quote-source">${quote.source === 'ai' ? 'GENERADA CON IA · PARA TI' : 'INSPIRACIÓN PULSO · SIN IA'}</span><div class="quote-actions"><button class="round-button ${saved ? 'saved' : ''}" data-action="favorite" title="Guardar frase" aria-label="${saved ? 'Quitar' : 'Guardar'} frase">${icon('heart')}</button><button class="round-button" data-action="refresh-quote" title="Otra frase" aria-label="Otra frase" ${aiBusy ? 'disabled' : ''}>${icon('refresh')}</button></div></div></section>`;
 }
-function usageSource() { const source = state.usage[C.day()]?.source; return source === 'android' ? 'Uso medido en este Android. Límite diario: '+C.minutesLabel(state.goal)+'.' : source === 'manual' ? 'Registro manual. Límite diario: '+C.minutesLabel(state.goal)+'.' : nativeStatus.platform === 'android' ? 'Activa el acceso de uso en Ajustes para ver tus datos reales.' : 'En Windows el tiempo del móvil se registra manualmente.'; }
-function usageRows() { const u = state.usage[C.day()] || {}; return trackedIds().map((id,i) => `<div class="app-row">${appIcon(id)}<div class="app-row-info"><strong>${e(appName(id))}</strong><span>${C.minutesLabel(u[id] || 0)}</span><div class="app-track"><i class="${i === 0 ? 'pink' : i === 1 ? 'black' : ''}" style="width:${Math.min(100,(u[id] || 0)/state.goal*100)}%"></i></div></div></div>`).join(''); }
+function usageSource() { if (nativeStatus.platform === 'android' && !nativeStatus.usagePermission) return 'Activa el acceso de uso en Ajustes para consultar los datos reales de este Android.'; const source = state.usage[C.day()]?.source; return source === 'android' ? 'Uso medido en este Android. Límite diario: '+C.minutesLabel(state.goal)+'.' : source === 'manual' ? 'Registro manual. Límite diario: '+C.minutesLabel(state.goal)+'.' : nativeStatus.platform === 'android' ? 'Activa el acceso de uso en Ajustes para ver tus datos reales.' : 'En Windows el tiempo del móvil se registra manualmente.'; }
+function usageRows() {
+  const u = nativeStatus.platform === 'android' && !nativeStatus.usagePermission ? {} : state.usage[C.day()] || {};
+  const rows = u.socialApps || Object.fromEntries(trackedIds().map(id=>[id,u[id] || 0]));
+  const ids = [...new Set(['instagram','tiktok','youtube',...Object.keys(rows)])];
+  return ids.map((id,i)=>`<div class="app-row">${appIcon(id)}<div class="app-row-info"><strong>${e(usageName(id))}</strong><span>${C.minutesLabel(rows[id] || 0)}</span><div class="app-track"><i class="${i === 0 ? 'pink' : i === 1 ? 'black' : ''}" style="width:${Math.min(100,(Number(rows[id]) || 0)/state.goal*100)}%"></i></div></div></div>`).join('');
+}
 function chart() {
   const dates = Array.from({length:7},(_,i) => C.shiftDay(C.day(),i-6)); const max = Math.max(state.goal,...dates.map(d=>total(d)));
   return `<div class="weekly-chart" role="img" aria-label="Tiempo de uso de los últimos siete días: ${dates.map(d=>d+': '+C.minutesLabel(total(d))).join(', ')}">${dates.map((d,i)=>`<div class="chart-column ${i === 6 ? 'today' : ''}" title="${d}: ${C.minutesLabel(total(d))}"><span class="chart-value">${total(d) ? C.minutesLabel(total(d)) : '—'}</span><div class="chart-bar" style="height:${Math.max(3,total(d)/max*85)}%"></div></div>`).join('')}</div><div class="chart-labels">${dates.map(d=>`<span>${new Intl.DateTimeFormat('es',{weekday:'short'}).format(new Date(d+'T12:00:00')).replace('.','')}</span>`).join('')}</div>`;
@@ -176,7 +191,7 @@ function routinesView() {
 }
 function focusView() {
   const running = state.focusUntil > Date.now();
-  return `${sectionTitle('Vuelve a estar presente.', 'Pon una pausa entre el impulso y tu próxima decisión.')}<div class="focus-grid"><section class="card focus-session"><div class="focus-symbol">${icon('focus')}</div><h2>Un rato para lo importante.</h2><p>Las apps que elijas tendrán una pausa de 60 segundos.<br>Respira. Recuerda lo que quieres hacer.</p><div class="focus-dial ${running ? 'running' : ''}"><div class="focus-time" id="focus-clock">${duration}:00</div><span>${running ? 'TU ESPACIO ESTÁ ACTIVO' : 'MINUTOS PARA TI'}</span></div>${durationControls(running)}${button(icon(running ? 'close' : 'play')+(running ? ' Terminar sesión' : ' Empezar mi sesión'),running ? 'end-focus' : 'start-focus','primary')}<p class="section-note">${nativeStatus.platform === 'android' ? 'Requiere activar la protección en los permisos de Android.' : 'En Windows puedes probar la pausa. No bloquea programas externos.'}</p></section><div class="stack"><section class="card panel"><div class="panel-title"><h2>Protege tu atención</h2>${icon('shield')}</div><div class="protection-line"><div><strong>${state.protection ? 'Pausa consciente activada' : 'Pausa consciente desactivada'}</strong><small>${running ? 'Hasta que termine tu sesión' : 'En cada apertura de las apps seleccionadas'}</small></div><button class="switch ${state.protection ? 'on' : ''}" data-action="protection" role="switch" aria-checked="${state.protection}" aria-label="Activar pausa consciente"><i></i></button></div>${protectedAppsHtml()}<div class="callout"><strong>Un minuto puede cambiar tu decisión.</strong>Si decides entrar, espera 60 segundos. Después tendrás 5 minutos de acceso en Android. Siempre puedes salir y volver a lo tuyo.</div></section><section class="card panel"><div class="panel-title"><h2>Has elegido volver a ti</h2>${icon('leaf')}</div><div class="streak-big">${pausesToday()} <small>impulsos frenados hoy</small></div><p class="section-note">Cada vez que eliges cerrar en la pantalla de pausa, suma.</p>${nativeStatus.platform === 'android' && !nativeStatus.accessibility ? button('Activar protección en Android','permissions','soft','data-permission="accessibility"') : ''}</section></div></div>`;
+  return `${sectionTitle('Vuelve a estar presente.', 'Pon una pausa entre el impulso y tu próxima decisión.')}<div class="focus-grid"><section class="card focus-session"><div class="focus-symbol">${icon('focus')}</div><h2>Un rato para lo importante.</h2><p>Las apps que elijas tendrán una pausa de 60 segundos.<br>Respira. Recuerda lo que quieres hacer.</p><div class="focus-dial ${running ? 'running' : ''}"><div class="focus-time" id="focus-clock">${duration}:00</div><span>${running ? 'TU ESPACIO ESTÁ ACTIVO' : 'MINUTOS PARA TI'}</span></div>${durationControls(running)}${button(icon(running ? 'close' : 'play')+(running ? ' Terminar sesión' : ' Empezar mi sesión'),running ? 'end-focus' : 'start-focus','primary')}<p class="section-note">${nativeStatus.platform === 'android' ? 'Requiere activar la protección en los permisos de Android.' : 'En Windows puedes probar la pausa. No bloquea programas externos.'}</p></section><div class="stack">${focusSummary()}<section class="card panel"><div class="panel-title"><h2>Protege tu atención</h2>${icon('shield')}</div><div class="protection-line"><div><strong>${state.protection ? 'Pausa consciente activada' : 'Pausa consciente desactivada'}</strong><small>${running ? 'Hasta que termine tu sesión' : 'En cada apertura de las apps seleccionadas'}</small></div><button class="switch ${state.protection ? 'on' : ''}" data-action="protection" role="switch" aria-checked="${state.protection}" aria-label="Activar pausa consciente"><i></i></button></div>${protectedAppsHtml()}<div class="callout"><strong>Un minuto puede cambiar tu decisión.</strong>Si decides entrar, espera 60 segundos. Después tendrás 5 minutos de acceso en Android. Siempre puedes salir y volver a lo tuyo.</div></section><section class="card panel"><div class="panel-title"><h2>Has elegido volver a ti</h2>${icon('leaf')}</div><div class="streak-big">${pausesToday()} <small>impulsos frenados hoy</small></div><p class="section-note">Cada vez que eliges cerrar en la pantalla de pausa, suma.</p>${nativeStatus.platform === 'android' && !nativeStatus.accessibility ? button('Activar protección en Android','permissions','soft','data-permission="accessibility"') : ''}</section></div></div>`;
 }
 function progressView() {
   const completed = state.habits.reduce((n,h)=>n+h.logs.length,0), best = Math.max(0,...state.habits.map(h=>C.bestStreak(h.logs)));
@@ -221,7 +236,7 @@ async function celebrate(item) {
 }
 function logUsage() {
   const usage = state.usage[C.day()] || {};
-  openModal(`${modalHeader('Tu tiempo de hoy')}<p class="modal-description">Copia el tiempo de Bienestar Digital de tu móvil. Este registro es manual y puedes corregirlo cuando quieras.</p><form id="usage-form">${trackedIds().map(id=>`<div class="field"><label for="usage-${id}">${e(appName(id))} · minutos</label><input type="number" id="usage-${id}" name="${id}" value="${Math.floor(usage[id] || 0)}" min="0" max="1440" required></div>`).join('')}<div class="modal-actions"><button class="button primary" type="submit">Guardar mi tiempo</button></div></form>`);
+  openModal(`${modalHeader('Tu tiempo de hoy')}<p class="modal-description">Copia el tiempo de Bienestar Digital de tu móvil. Este registro es manual y puedes corregirlo cuando quieras.</p><form id="usage-form">${trackedIds().map(id=>`<div class="field"><label for="usage-${id}">${e(usageName(id))} · minutos</label><input type="number" id="usage-${id}" name="${id}" value="${Math.floor(usage[id] || 0)}" min="0" max="1440" required></div>`).join('')}<div class="field"><label for="device-total">Pantalla total del móvil · minutos</label><input type="number" id="device-total" name="deviceTotal" min="0" max="1440" value="${usage.deviceTotal ?? ''}" placeholder="Opcional"><small>El total de Bienestar Digital, incluyendo todas las aplicaciones.</small></div><div class="modal-actions"><button class="button primary" type="submit">Guardar mi tiempo</button></div></form>`);
 }
 async function askQuote() {
   const options = state.habits.length ? state.habits.map(h=>`<option value="${e(h.id)}">${e(h.name)}</option>`).join('') : '<option value="screen">Reducir el scroll</option>';
@@ -244,7 +259,7 @@ function renderGate() {
 }
 function recordPause(result, id) { state.pauses.push({ id:crypto.randomUUID(), day:C.day(), app:id, result, at:Date.now() }); save(); }
 function exitGate() { if (!gate) return; recordPause('avoided',gate.id); gate = null; window.desktop?.cancelGate(); closeModal(); render(); toast('Has recuperado este momento. Haz algo para ti.'); }
-function updateFocusClock() { if ($('#focus-clock')) { const secs = state.focusUntil > Date.now() ? C.remainingSeconds(state.focusUntil) : duration*60; $('#focus-clock').textContent = C.countdown(secs); } }
+function updateFocusClock() { const ms = C.focusMilliseconds(state.focusSessions); document.querySelectorAll('[data-focus-today]').forEach(node=>{node.textContent=ms > 0 && ms < 60000 ? 'Menos de 1 min' : C.minutesLabel(ms/60000); node.dataset.seconds=String(Math.floor(ms/1000));}); if ($('#focus-clock')) { const secs = state.focusUntil > Date.now() ? C.remainingSeconds(state.focusUntil) : duration*60; $('#focus-clock').textContent = C.countdown(secs); } }
 document.addEventListener('click', async event=>{
   const target = event.target.closest('button'); if (!target || target.disabled) return;
   if (target.dataset.view) { navigate(target.dataset.view); return; }
@@ -257,6 +272,7 @@ document.addEventListener('click', async event=>{
     case 'save-apps': {
       if (!picker) return;
       state.apps = {...state.apps,...picker.draft};
+      if (state.focusUntil && !Object.values(state.apps).some(Boolean)) C.endFocus(state);
       save(); configure(); closeModal(); render(); toast('Tu selección de aplicaciones está guardada.'); break;
     }
     case 'go-focus': navigate('focus'); break;
@@ -277,13 +293,13 @@ document.addEventListener('click', async event=>{
     case 'favorite': { const exists = state.favorites.includes(quote.text); state.favorites = exists ? state.favorites.filter(q=>q !== quote.text) : [...state.favorites,quote.text].slice(-50); save(); render(); toast(exists ? 'Frase retirada de tus favoritas.' : 'Guardada en Mi progreso.'); break; }
     case 'remove-favorite': state.favorites.splice(Number(target.dataset.index),1); save(); render(); break;
     case 'refresh-quote': askQuote(); break;
-    case 'toggle-app': state.apps[id] = !state.apps[id]; save(); configure(); render(); break;
-    case 'protection': state.protection = !state.protection; if (!state.protection) state.focusUntil = 0; save(); configure(); render(); break;
+    case 'toggle-app': state.apps[id] = !state.apps[id]; if (state.focusUntil && !Object.values(state.apps).some(Boolean)) C.endFocus(state); save(); configure(); render(); break;
+    case 'protection': state.protection = !state.protection; if (!state.protection) C.endFocus(state); save(); configure(); render(); break;
     case 'start-focus':
       if (!Object.keys(state.apps).some(id=>state.apps[id] && (nativeStatus.platform !== 'android' || deviceApps.some(x=>x.id === id)))) { toast('Selecciona al menos una app disponible para tu sesión.'); break; }
       if (nativeStatus.platform === 'android' && !nativeStatus.accessibility) { toast('Activa primero la protección de Pulso en Accesibilidad.'); Android.openPermission('accessibility'); break; }
-      state.focusUntil = Date.now()+duration*60000; state.protection = true; save(); configure(); render(); toast('Este rato es tuyo. Empieza por una sola cosa.'); break;
-    case 'end-focus': state.focusUntil = 0; state.protection = false; save(); configure(); render(); toast('Sesión finalizada.'); break;
+      if (!C.startFocus(state,duration)) break; save(); configure(); render(); toast('Este rato es tuyo. Empieza por una sola cosa.'); break;
+    case 'end-focus': C.endFocus(state); save(); configure(); render(); toast('Sesión finalizada.'); break;
     case 'test-gate': showGate(id); break;
     case 'wait-gate': if (gate && !gate.deadline) { const pending = gate; target.disabled = true; try { const deadline = window.desktop ? await desktop.beginGate(gate.id) : Date.now()+60000; if (gate === pending) { gate.deadline = deadline; renderGate(); } } catch(error) { toast(error.message); if (gate === pending) target.disabled = false; } } break;
     case 'exit-gate': exitGate(); break;
@@ -321,6 +337,9 @@ document.addEventListener('submit', async event=>{
   } else if (form.id === 'usage-form') {
     const usage = {source:'manual'}; for (const id of trackedIds()) usage[id] = Math.max(0,Math.min(1440,Number(data.get(id)) || 0));
     if (trackedIds().reduce((sum,id)=>sum+usage[id],0)>1440) { toast('El total no puede superar las 24 horas del día.'); return; }
+    usage.socialTotal = trackedIds().reduce((sum,id)=>sum+usage[id],0);
+    const totalInput = String(data.get('deviceTotal') || '').trim();
+    if (totalInput !== '') { usage.deviceTotal=Number(totalInput); if (!Number.isFinite(usage.deviceTotal) || usage.deviceTotal < usage.socialTotal || usage.deviceTotal > 1440) { toast('El total del móvil debe ser al menos igual al tiempo social y no superar 24 horas.'); return; } }
     state.usage[C.day()] = usage; save(); closeModal(); render(); toast('Tu tiempo de hoy está actualizado.');
   } else if (form.id === 'preferences-form') {
     state.name = String(data.get('name')).trim().slice(0,40); state.goal = Number(data.get('goal')); state.tone = data.get('tone'); save(); configure(); render(); toast('Todo a tu manera. Preferencias guardadas.');
@@ -353,7 +372,7 @@ function exportData() { const data = JSON.stringify(state,null,2); if (window.An
 $('#modal').addEventListener('cancel',event=>{ picker = null; if (gate) { event.preventDefault(); exitGate(); } });
 setInterval(()=>{
   if (C.day() !== displayedDay) { displayedDay = C.day(); render(); }
-  if (state.focusUntil && Date.now() >= state.focusUntil) { state.focusUntil = 0; state.protection = false; save(); configure(); render(); toast('Sesión completada. Gracias por regalarte este tiempo.'); }
+  if (state.focusUntil && Date.now() >= state.focusUntil) { C.endFocus(state); save(); configure(); render(); toast('Sesión completada. Gracias por regalarte este tiempo.'); }
   updateFocusClock();
   if (gate?.deadline && $('#gate-count')) { const remaining = C.remainingSeconds(gate.deadline); $('#gate-count').textContent = `${String(Math.floor(remaining/60)).padStart(2,'0')}:${String(remaining%60).padStart(2,'0')}`; $('#gate-progress').style.width = `${(60-remaining)/60*100}%`; if (!remaining) { $('#enter-gate').disabled = false; $('#enter-gate').textContent = `Entrar a ${appName(gate.id)}`; $('#gate-hint').textContent = 'El minuto ha pasado. Tú decides qué hacer con el siguiente.'; } }
 },250);

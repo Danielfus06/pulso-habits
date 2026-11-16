@@ -1,3 +1,22 @@
+# Validación de Pulso 1.3
+
+Comprobaciones del 16 de noviembre de 2026:
+
+- **Uso de pantalla Android:** eventos de pantalla y bloqueo para el total, y aplicación en primer plano para el uso social. Probados en Java los cambios de app, eventos tardíos de pausa, apagado, bloqueo, cruce de medianoche y apagado del dispositivo.
+- **Datos reales del emulador:** total de pantalla positivo, uso social dentro del total y YouTube presente en la categoría social incluso después de desmarcar su protección. Verificado el gráfico dentro del WebView nativo.
+- **Enfoque:** tiempo transcurrido acumulado, cancelación anticipada, sesiones consecutivas, protección contra doble inicio, límite al final previsto, persistencia al recargar, división por día local y ausencia de doble conteo de registros solapados. Las sesiones previas a 1.3 no se reconstruyen.
+- **Interfaz:** gráfico circular, total desconocido sin porcentaje inventado, validación de registro manual y cambio de permiso Android; escritorio y móvil sin desbordamiento. Las pruebas existentes de interfaz, hábitos y enfoque también pasan.
+- **Pruebas ejecutadas:** `npm test` (15 pruebas), `node tests/ui.cjs`, `node tests/focus.cjs`, `node tests/habits.cjs`, `node tests/insights.cjs`, compilación/ejecución de `tests/UsageTimelineTest.java` y `node tests/android.cjs`.
+- **Android empaquetado:** APK 1.3 compilado y probado exclusivamente en `emulator-5560`; se conserva la pausa nativa con espera real de 60 segundos, la selección de apps y el acceso libre al desmarcarlas. La primera instalación excedió el límite de 30 segundos de la prueba, aunque terminó correctamente; se amplió solo el tiempo de instalación y la ejecución posterior completa pasó.
+- **Windows:** `Probar-Windows.cmd` abre la vista local en el navegador; comprobada la carga del panel y la creación de un hábito. EXE 1.3 generado. El EXE 1.2 se verificó como `NotSigned`; 1.3 tampoco incorpora firma comercial y no se presenta como solución al bloqueo de Device Guard. No se modificaron protecciones de Windows.
+- **Capturas:** panel público con datos de prueba introducidos manualmente y tiempos simulados de sesión. Las capturas del emulador se mantienen en `test-results/`.
+
+Los totales dependen de los eventos que Android permita consultar. No se han probado teléfonos físicos ni todas las marcas. La categoría social es por aplicación, no por contenido o URL. El tiempo de enfoque mide sesiones, no un ahorro de scroll demostrable. La vista del navegador registra manualmente el uso del móvil y no ofrece integración de IA ni catálogo nativo del PC.
+
+Para ejecutar la prueba Java en Windows con Android Studio, compila `UsageTimeline.java` y `tests/UsageTimelineTest.java` con el `javac` de su JBR y ejecuta `app.pulso.habits.UsageTimelineTest` desde la carpeta de salida. No utiliza datos de ningún dispositivo.
+
+---
+
 # Validación de Pulso 1.2
 
 Comprobaciones realizadas el 15 de noviembre de 2026.

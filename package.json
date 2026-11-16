@@ -1,7 +1,7 @@
 {
   "name": "pulso-habits",
-  "version": "1.2.0",
-  "description": "Pulso — Recupera tu tiempo. Construye tus hábitos.",
+  "version": "1.3.0",
+  "description": "Pulso â€” Recupera tu tiempo. Construye tus hÃ¡bitos.",
   "main": "desktop/main.cjs",
   "author": "Pulso",
   "license": "UNLICENSED",
@@ -20,9 +20,22 @@
   "build": {
     "appId": "app.pulso.habits",
     "productName": "Pulso",
-    "directories": { "output": "release" },
-    "files": ["desktop/**/*", "web/**/*", "assets/icon.ico", "package.json"],
-    "win": { "target": "portable", "icon": "assets/icon.ico", "signAndEditExecutable": false },
-    "portable": { "artifactName": "Pulso-Prueba-Windows-${version}.exe" }
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "desktop/**/*",
+      "web/**/*",
+      "assets/icon.ico",
+      "package.json"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "assets/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "Pulso-Prueba-Windows-${version}.exe"
+    }
   }
 }

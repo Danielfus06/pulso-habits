@@ -8,13 +8,13 @@
 
 Pulso es un proyecto personal que ayuda a convertir los objetivos diarios en acciones pequeñas y a reducir el uso automático de aplicaciones. Combina seguimiento de hábitos, sesiones de enfoque y una pausa de 60 segundos antes de entrar en las apps que el usuario quiere limitar.
 
-La versión actual es **1.2**. La interfaz es compartida entre plataformas; el bloqueo y la medición automática del uso se integran de forma nativa en Android.
+La versión actual es **1.3**. La interfaz es compartida entre plataformas; el bloqueo y la medición automática del uso se integran de forma nativa en Android.
 
 ## Un vistazo a la app
 
 ### Panel principal
 
-Hábitos del día, rachas, tiempo de pantalla y frases para volver al objetivo.
+Hábitos del día, reparto del tiempo social frente al total del móvil y minutos de enfoque acumulados. La captura usa datos de prueba: 2 horas sociales de 4 horas totales y 35 minutos en sesiones.
 
 ![Panel principal de Pulso](docs/screenshots/dashboard.png)
 
@@ -54,6 +54,8 @@ Las capturas muestran la interfaz en sesiones de prueba. El selector ilustrado u
 | Enfoque | Elegir tiempos predeterminados o una sesión de entre 1 minuto y 24 horas. |
 | Selector de apps | Buscar aplicaciones instaladas y guardar cuáles se quieren limitar. |
 | Pausa de 60 segundos | Salir inmediatamente o esperar el minuto completo antes de decidir entrar. En Android se conceden después 5 minutos de acceso. |
+| Pantalla y uso social | Android mide el tiempo de pantalla desbloqueada y el uso de apps sociales, incluidas las no seleccionadas para bloquear. Gráfico circular social/resto del móvil. |
+| Tiempo en enfoque | Suma el tiempo transcurrido de las sesiones por día; admite cancelación, cierre de la app y cruce de medianoche. |
 | Progreso | Consultar actividad de ocho semanas, rachas, estadísticas y decisiones de salir. |
 | Frases motivadoras | Elegir un tono amable, directo o duro; guardar favoritas y conectar la generación con IA. |
 | Copias de seguridad | Exportar e importar hábitos y registros, sin incluir la clave de IA. |
@@ -93,6 +95,12 @@ La lógica de rachas y temporizadores está separada de la interfaz en [`web/cor
 
 ## Ejecutar el proyecto
 
+### Probar en Windows si el EXE está bloqueado
+
+Abre **`Probar-Windows.cmd`**. Inicia la vista previa en el navegador mediante un servidor local (`127.0.0.1:4173`), usando Node.js instalado. Puedes probar hábitos, celebraciones, el gráfico con registros manuales y el contador de enfoque. El navegador guarda sus datos aparte de Electron. La IA con clave, el catálogo del PC y las funciones nativas de Android no están disponibles en esta vista.
+
+El EXE no tiene firma comercial. Cambiar el nombre o volver a compilar no lo convierte en una aplicación de confianza para Windows. La distribución firmada requiere un certificado de un proveedor de confianza y no está completada en este proyecto; consulta la [documentación de Microsoft](https://learn.microsoft.com/en-us/windows/apps/develop/smart-app-control/code-signing-for-smart-app-control). El acceso de prueba no cambia las protecciones de Windows.
+
 ### Versión de escritorio
 
 Requisitos: **Node.js 22 o posterior** y npm. El empaquetado de Windows se realiza desde Windows.
@@ -120,7 +128,7 @@ npm run build:windows
 
 En Windows, abre **`Probar-Android.cmd`** con doble clic. Inicia un teléfono Android virtual independiente (`Pulso_Demo`), instala el APK generado y abre Pulso en una ventana. Es la app móvil real, no la simulación de Windows.
 
-Requiere Android Studio con Android Emulator, Platform Tools y una imagen Android x86_64 instalada. El APK debe estar en `release/Pulso-Android-1.2.apk`; se genera con `npm run build:android`. La primera apertura puede tardar unos minutos y el teléfono virtual ocupa varios GB.
+Requiere Android Studio con Android Emulator, Platform Tools y una imagen Android x86_64 instalada. El APK debe estar en `release/Pulso-Android-1.3.apk`; se genera con `npm run build:android`. La primera apertura puede tardar unos minutos y el teléfono virtual ocupa varios GB.
 
 Los datos del teléfono se guardan en `.local/android-demo/`, fuera de Git. Cerrar y volver a abrir conserva los hábitos. Si ya está abierto, el acceso reutiliza ese teléfono. Solo instala en `emulator-5562` tras comprobar que es `Pulso_Demo`; no utiliza teléfonos físicos ni el emulador temporal de las pruebas.
 
@@ -147,6 +155,12 @@ En una consola de Windows utiliza `gradlew.bat assembleDebug`. El APK se genera 
 
 El repositorio contiene el código fuente; los ejecutables y los archivos de compilación se generan localmente y se excluyen de Git. Consulta [la guía de uso](LEEME.md) para activar los permisos y probar la app.
 
+## Cómo se calculan los tiempos
+
+Android utiliza los eventos de pantalla, bloqueo y aplicación en primer plano del dispositivo con el permiso **Tiempo de uso**. El total excluye la pantalla apagada y bloqueada. Social incluye los identificadores conocidos de Instagram, TikTok, YouTube y otras redes, además de aplicaciones que Android clasifica como sociales. La clasificación es por aplicación: no separa vídeos de mensajes ni el uso social dentro de un navegador. Las cifras pueden diferir de Bienestar Digital según el fabricante y los eventos disponibles.
+
+Las sesiones registran inicio, final previsto y cancelación. Solo suman el tiempo transcurrido, se limitan a su duración y se reparten por días locales. La tarjeta **Tu tiempo en enfoque** no afirma haber ahorrado exactamente ese mismo tiempo de scroll: no se puede saber cuánto habrías usado las redes sin Pulso. Los periodos anteriores a esta actualización no se reconstruyen. En Windows/navegador, los tiempos del teléfono son manuales; si falta el total, no se inventa un porcentaje.
+
 ## Inteligencia artificial y datos
 
 La app funciona sin clave de IA gracias a una colección de frases locales, identificadas como **«Sin IA»**. Para generar frases nuevas, el usuario conecta su propia clave en Ajustes. La API puede tener un coste.
@@ -159,7 +173,7 @@ Con la IA conectada, se genera una frase automáticamente al completar un objeti
 npm test
 ```
 
-Las doce pruebas de lógica cubren rachas, fechas, validación del tiempo personalizado, persistencia, migración de datos y tratamiento de respuestas y errores de IA.
+Las quince pruebas de lógica cubren rachas, fechas, validación del tiempo personalizado, persistencia, migración de datos y tratamiento de respuestas y errores de IA.
 
 Con Chrome instalado y las dependencias preparadas:
 
@@ -167,9 +181,10 @@ Con Chrome instalado y las dependencias preparadas:
 node tests/ui.cjs
 node tests/focus.cjs
 node tests/habits.cjs
+node tests/insights.cjs
 ```
 
-Android 1.2 se ha comprobado en un emulador, incluyendo los nuevos hábitos, la celebración, la espera real del minuto y el bloqueo de YouTube y Reloj. El ejecutable Windows 1.2 está generado, pero Device Guard impide verificar su arranque en el equipo de desarrollo; la prueba empaquetada de Windows superada corresponde a 1.1. El detalle está en [VALIDACION.md](VALIDACION.md).
+Android 1.3 se ha comprobado en un emulador: uso total y social medido, gráfico, hábitos, celebración, pausa de un minuto y bloqueo de YouTube y Reloj. La vista Windows del navegador también se ha abierto y probado. El EXE 1.3 se genera sin firma comercial; no se afirma que resuelva el bloqueo de Windows. La prueba empaquetada de Windows superada corresponde a 1.1. El detalle está en [VALIDACION.md](VALIDACION.md).
 
 **Límites actuales:** el bloqueo es voluntario, no un control parental; Windows simula la pausa; no hay sincronización entre dispositivos ni recordatorios; el comportamiento de servicios en segundo plano puede variar por fabricante. La integración de IA se ha probado con respuestas simuladas, sin realizar peticiones de pago con una clave real. Los APK son de prueba y la app no está publicada en tiendas.
 

@@ -29,7 +29,7 @@
   }
   function defaults() {
     return {
-      version: 1, name: '', tone: 'directo', goal: 240, protection: true, focusUntil: 0,
+      version: 1, name: '', tone: 'directo', goal: 240, protection: true, focusUntil: 0, focusSessions: [], activeFocusId: null,
       apps: { instagram: true, tiktok: true, youtube: false }, appLabels: {}, focusMinutes: 25, customFocusMinutes: 45,
       habits: [
         { id: 'smoke', name: 'Un día sin fumar', category: 'smoke', icon: 'leaf', color: 'green', time: '21:00', why: 'Respirar mejor y sentirme libre.', logs: [] },
@@ -48,7 +48,7 @@
     if (!input || input.version !== 1) return d;
     const validDuration = (value, fallback) => Number.isInteger(value) && value >= 1 && value <= 1440 ? value : fallback;
     const entries = value => value && typeof value === 'object' && !Array.isArray(value) ? Object.entries(value).filter(([key]) => /^[a-zA-Z0-9_.:-]{1,200}$/.test(key) && !['__proto__','constructor','prototype'].includes(key)).slice(0,1000) : [];
-    input = { ...input, focusMinutes: validDuration(input.focusMinutes,25), customFocusMinutes: validDuration(input.customFocusMinutes,45), apps: Object.fromEntries(entries(input.apps).map(([id,on])=>[id,on === true])), appLabels: Object.fromEntries(entries(input.appLabels).filter(([,label])=>typeof label === 'string').map(([id,label])=>[id,label.slice(0,100)])) };
+    input = { ...input, focusSessions: (Array.isArray(input.focusSessions) ? input.focusSessions : []).filter(s=>s && typeof s.id === 'string' && Number.isFinite(s.startedAt) && Number.isFinite(s.endsAt) && s.startedAt > 0 && s.endsAt > s.startedAt && s.endsAt-s.startedAt <= 86400000).slice(-5000).map(s=>({id:s.id.slice(0,100),startedAt:s.startedAt,endsAt:s.endsAt,stoppedAt:Number.isFinite(s.stoppedAt) ? Math.max(s.startedAt,Math.min(s.endsAt,s.stoppedAt)) : null})), activeFocusId: typeof input.activeFocusId === 'string' ? input.activeFocusId : null, focusMinutes: validDuration(input.focusMinutes,25), customFocusMinutes: validDuration(input.customFocusMinutes,45), apps: Object.fromEntries(entries(input.apps).map(([id,on])=>[id,on === true])), appLabels: Object.fromEntries(entries(input.appLabels).filter(([,label])=>typeof label === 'string').map(([id,label])=>[id,label.slice(0,100)])) };
     const validLogs = logs => Array.isArray(logs) ? [...new Set(logs.filter(x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x)))].slice(-4000) : [];
     const items = (value, fallback) => Array.isArray(value) ? value.filter(x => x && typeof x.name === 'string' && typeof x.id === 'string').slice(0, 100).map(x => ({ ...x, name: x.name.slice(0, 80), why: String(x.why || '').slice(0, 300), logs: validLogs(x.logs) })) : fallback;
     return { ...d, ...input, name: String(input.name || '').slice(0, 40), tone: ['amable','directo','duro'].includes(input.tone) ? input.tone : 'directo', goal: Math.min(720, Math.max(15, Number(input.goal) || 240)), habits: items(input.habits, d.habits), routines: items(input.routines, d.routines), apps: { ...d.apps, ...input.apps }, usage: input.usage && typeof input.usage === 'object' ? input.usage : {}, pauses: Array.isArray(input.pauses) ? input.pauses.slice(-5000) : [], favorites: Array.isArray(input.favorites) ? input.favorites.filter(x => typeof x === 'string').slice(0, 50) : [], focusUntil: Number(input.focusUntil) || 0 };
@@ -81,5 +81,31 @@
     const list = endings[tone] || endings.directo;
     return `${achievement} ${list[Math.abs(Math.floor(index)) % list.length]}${habit.why ? ` Tu motivo sigue ahí: ${habit.why}` : ''}`;
   }
-  return { day, shiftDay, streak, bestStreak, minutesLabel, remainingSeconds, durationMinutes, countdown, defaults, normalize, localQuote, habitKind, completionQuote };
+  function startFocus(state, minutes, now = Date.now()) {
+    if (state.focusUntil > now || !Number.isInteger(minutes) || minutes < 1 || minutes > 1440) return false;
+    const session = {id:`${now}-${Math.random().toString(36).slice(2)}`,startedAt:now,endsAt:now+minutes*60000,stoppedAt:null};
+    state.focusSessions = [...(state.focusSessions || []),session].slice(-5000);
+    state.activeFocusId = session.id; state.focusUntil = session.endsAt; state.protection = true;
+    return true;
+  }
+  function endFocus(state, now = Date.now()) {
+    const session = (state.focusSessions || []).find(s=>s.id === state.activeFocusId);
+    if (session && session.stoppedAt === null) session.stoppedAt = Math.max(session.startedAt,Math.min(now,session.endsAt));
+    state.activeFocusId = null; state.focusUntil = 0; state.protection = false;
+  }
+  function focusMilliseconds(sessions, date = day(), now = Date.now()) {
+    const start = new Date(date+'T00:00:00').getTime(), end = new Date(shiftDay(date,1)+'T00:00:00').getTime();
+    const spans = (sessions || []).map(s=>[Math.max(start,s.startedAt),Math.min(end,now,s.endsAt,s.stoppedAt ?? s.endsAt)]).filter(([a,b])=>Number.isFinite(a) && Number.isFinite(b) && b>a).sort((a,b)=>a[0]-b[0]);
+    let sum=0, cursor=start;
+    for (const [a,b] of spans) { sum+=Math.max(0,b-Math.max(a,cursor)); cursor=Math.max(cursor,b); }
+    return sum;
+  }
+  function usageBreakdown(record = {}) {
+    record = record && typeof record === 'object' ? record : {};
+    const valid = n => typeof n === 'number' && Number.isFinite(n) && n >= 0;
+    const social = valid(record.socialTotal) ? record.socialTotal : ['instagram','tiktok','youtube','otherSocial'].reduce((sum,id)=>sum+(valid(record[id]) ? record[id] : 0),0);
+    const device = valid(record.deviceTotal) ? record.deviceTotal : null;
+    return {social:device === null ? social : Math.min(social,device),device,other:device === null ? null : Math.max(0,device-social),percent:device > 0 ? Math.round(Math.min(social,device)/device*100) : 0};
+  }
+  return { day, shiftDay, streak, bestStreak, minutesLabel, remainingSeconds, durationMinutes, countdown, defaults, normalize, localQuote, habitKind, completionQuote, startFocus, endFocus, focusMilliseconds, usageBreakdown };
 });
