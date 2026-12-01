@@ -27,8 +27,8 @@ public class ProtectionService extends AccessibilityService {
     private Button closeButton;
     private ProgressBar progress;
     private String foreground = "", blocked = "";
-    private String dismissedPackage = "";
-    private long dismissedUntil = 0;
+    private long lastWindowEventTime = 0;
+    private final java.util.Map<String,Boolean> activityClasses = new java.util.HashMap<>();
     private long deadline = 0;
     private int eventsReceived = 0;
     private String lastError = "";
@@ -48,17 +48,28 @@ public class ProtectionService extends AccessibilityService {
         eventsReceived++;
         if (event.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || event.getPackageName() == null) return;
         String pkg = event.getPackageName().toString();
-        // Removing our overlay emits a queued window event for the covered app.
-        // HOME is asynchronous; do not let that stale event recreate the overlay.
-        if (pkg.equals(dismissedPackage) && SystemClock.elapsedRealtime() < dismissedUntil) return;
-        // Ignore notifications, keyboards and our overlay; no window content is inspected.
-        if (pkg.equals("com.android.systemui") || pkg.contains("inputmethod") || pkg.equals("com.google.android.inputmethod.latin")) return;
-        if (pkg.equals(getPackageName()) && (event.getClassName() == null || !event.getClassName().toString().equals(MainActivity.class.getName()))) return;
+        // Widgets (including a background app's FrameLayout) also emit window events.
+        // Only declared activities identify a foreground screen; no screen content is read.
+        if (event.getClassName() == null || !isActivity(pkg,event.getClassName().toString())) return;
+        if (event.getEventTime() <= lastWindowEventTime) return;
+        lastWindowEventTime = event.getEventTime();
         if (!pkg.equals(foreground)) {
             if (overlay != null && !pkg.equals(blocked)) { record("avoided",blocked); removeOverlay(); }
             foreground = pkg;
         }
         if (shouldProtect(pkg) && !allowed(pkg) && overlay == null) showOverlay(pkg);
+    }
+    private boolean isActivity(String pkg, String className) {
+        String key = pkg+"/"+className;
+        Boolean cached = activityClasses.get(key);
+        if (cached != null) return cached;
+        boolean result;
+        try { getPackageManager().getActivityInfo(new android.content.ComponentName(pkg,className),0); result = true; }
+        catch (android.content.pm.PackageManager.NameNotFoundException ex) { result = false; }
+        // Bound negative entries from arbitrary window class names.
+        if (activityClasses.size() >= 512) activityClasses.clear();
+        activityClasses.put(key,result);
+        return result;
     }
     private JSONObject config() {
         try { return new JSONObject(getSharedPreferences("pulso",MODE_PRIVATE).getString("protection","{}")); } catch (Exception ex) { return new JSONObject(); }
@@ -105,7 +116,7 @@ public class ProtectionService extends AccessibilityService {
         progress = new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal); progress.setMax(60); progress.setProgressTintList(android.content.res.ColorStateList.valueOf(BLUE)); progress.setVisibility(View.GONE); LinearLayout.LayoutParams progressParams = new LinearLayout.LayoutParams(-1,dp(5)); progressParams.setMargins(dp(30),dp(10),dp(30),dp(16)); root.addView(progress,progressParams);
         subtitle = text("Una pausa. Una decisión más consciente.",12,MUTED,false); root.addView(subtitle,params(0,24));
         Button close = makeButton("Cerrar y volver a lo mío",true); closeButton = close; root.addView(close,buttonParams());
-        close.setOnClickListener(view->{ record("avoided",pkg); dismissedPackage = pkg; dismissedUntil = SystemClock.elapsedRealtime()+1000; foreground = ""; removeOverlay(); performGlobalAction(GLOBAL_ACTION_HOME); });
+        close.setOnClickListener(view->{ record("avoided",pkg); lastWindowEventTime = SystemClock.uptimeMillis(); foreground = ""; removeOverlay(); performGlobalAction(GLOBAL_ACTION_HOME); });
         enter = makeButton("Quiero entrar · esperar 1 minuto",false); root.addView(enter,buttonParams());
         enter.setOnClickListener(view->{
             if (deadline == 0) {

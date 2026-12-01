@@ -6,7 +6,11 @@ Un usuario con Samsung S24 recibió «Aplicación bloqueada para proteger tu dis
 
 La documentación de [Google sobre este aviso](https://developers.google.com/android/play-protect/warning-dev-guidance#app-blocked) indica revisar permisos, consentimiento y seguridad y, si el bloqueo se considera erróneo, solicitar revisión. Ni cambiar de nombre el APK ni firmarlo garantiza su aceptación. El aviso de la captura corresponde a Google Play Protect, no al Bloqueador automático de Samsung.
 
-## Cambios de Android 1.3.1
+## Cambios de Android 1.3.2
+
+La pausa distingue ahora actividades declaradas de las ventanas internas que pueden emitir eventos incluso con su app en segundo plano. Los eventos antiguos se descartan. Se conserva la firma de 1.3.1. El usuario confirma que 1.3.1 también queda bloqueada: la solicitud preparada está en [PLAY-PROTECT-REVISION.txt](PLAY-PROTECT-REVISION.txt), pendiente de autorización, correo y envío.
+
+## Cambios previos de Android 1.3.1
 
 - Compilación `release`, sin depuración de la aplicación ni de WebView, con firma privada estable. El APK 1.3 anterior se generaba con `assembleDebug`.
 - Paquete AAB firmado para preparar la distribución a través de Google Play, sujeto a cuenta, declaraciones y revisión de Google. No está publicado en Play.
@@ -15,7 +19,7 @@ La documentación de [Google sobre este aviso](https://developers.google.com/and
 
 **Pendiente:** aceptación de Play Protect y prueba en un Samsung S24 físico. Las comprobaciones locales no certifican la aceptación por Google.
 
-La prueba nativa de esta revisión detectó además que la pausa puede reaparecer después de pulsar «Cerrar», aunque Android vuelva a Inicio. No se ha corregido en esta actualización de distribución. Consulta [los resultados y límites de validación](../VALIDACION.md); no se presenta como una versión totalmente validada.
+La reaparición de la pausa detectada en 1.3.1 se corrige en 1.3.2. Consulta [los resultados y límites de validación](../VALIDACION.md).
 
 ## Permisos y datos revisados
 
@@ -38,7 +42,7 @@ powershell -ExecutionPolicy Bypass -File scripts/build-android-release.ps1 -Init
 powershell -ExecutionPolicy Bypass -File scripts/build-android-release.ps1
 ```
 
-Resultados: `release/Pulso-Android-1.3.1-release.apk` y `release/Pulso-Android-1.3.1-release.aab`. El AAB se sube a Play Console; no se instala directamente en el móvil. `npm run build:android` sigue creando `release/Pulso-Android-1.3.1-debug.apk` para pruebas y emulador.
+Resultados: `release/Pulso-Android-1.3.2-release.apk` y `release/Pulso-Android-1.3.2-release.aab`. El AAB se sube a Play Console; no se instala directamente en el móvil. `npm run build:android` sigue creando `release/Pulso-Android-1.3.2-debug.apk` para pruebas y emulador.
 
 La clave y sus contraseñas están en `.local/signing/`, excluidas de Git. Mantén una copia privada y segura de esa carpeta: es necesaria para firmar las actualizaciones. No la compartas ni la subas a GitHub.
 

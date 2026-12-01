@@ -1,4 +1,18 @@
-# Validación de Android 1.3.1
+# Validación de Android 1.3.2
+
+Comprobaciones del 1 de diciembre de 2026:
+
+- Prueba nativa `node tests/android.cjs` aprobada sobre 1.3.2 en `emulator-5560`: cierre estable tras esperar eventos tardíos, nueva apertura protegida, espera real de 60 segundos, acceso posterior, selección y deselección de otra app, persistencia y estadísticas; sin fallos de Android detectados. La misma prueba fallaba con 1.3.1 antes de la corrección.
+- APK firmado: instalación de 1.3.1, actualización con `install -r` a 1.3.2 y apertura correctas en el emulador temporal; versión 1.3.2/código 6, sin bandera de depuración. No demuestra aceptación de Play Protect en una instalación desde WhatsApp.
+- El propietario ha indicado no enviar la revisión por ahora. No se ha compartido ningún APK con VirusTotal ni enviado ninguna solicitud a Google.
+- Causa reproducida en 1.3.1: YouTube emite un evento de `android.widget.FrameLayout` después de que el launcher haya pasado a primer plano. La protección temporal de un segundo no lo evita.
+- Corrección: solo las clases de actividades declaradas se usan para cambiar la app en primer plano; se ignoran ventanas de widgets y eventos anteriores al último aceptado o al cierre voluntario. No se amplían los permisos ni se lee contenido de pantalla.
+- `npm test`: 15 pruebas aprobadas. Compilaciones debug, APK release y AAB release correctas. Firma del APK verificada y mismo certificado que 1.3.1.
+- APK release SHA-256: `09fab379c3732ab6f7b1186953385e9721a41b1ac92583a87693fd267ef549a3`.
+- Play Protect: el propietario confirma que el APK 1.3.1 también queda bloqueado en Samsung S24. La apelación está preparada en `docs/PLAY-PROTECT-REVISION.txt`, no enviada. No se afirma que 1.3.2 supere ese bloqueo; son problemas distintos.
+- Límites: la detección depende de los eventos de actividades expuestos por cada app y Android. No se ha comprobado el cierre en un S24 físico ni todas las aplicaciones instalables.
+
+# Validación histórica de Android 1.3.1
 
 Comprobaciones del 1 de diciembre de 2026:
 

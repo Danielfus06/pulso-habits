@@ -1,0 +1,17 @@
+Solicitud preparada; NO enviada. APK afectado: Pulso Android 1.3.1 release.
+Formulario: https://support.google.com/googleplay/android-developer/contact/protectappeals
+Paquete: app.pulso.habits
+SHA-256 del APK: 53bc6ca2ea5e60aa662d02614b47734a6a7f775af0bfe82f4512d966dce4177f
+Correo: debe proporcionarlo el propietario; no se incluye aquí.
+
+Texto para revisar antes de enviar:
+
+Solicito revisar el bloqueo de Play Protect de Pulso 1.3.1, una aplicación personal de hábitos y enfoque. Un usuario con Samsung S24 confirma que el APK firmado de distribución sigue mostrando «Aplicación bloqueada para proteger tu dispositivo», con el aviso sobre datos sensibles y fraude financiero. La instalación original se intentó desde WhatsApp.
+
+Pulso utiliza un servicio de Accesibilidad para identificar cuándo se abre una aplicación seleccionada voluntariamente por el usuario y mostrar una pausa de 60 segundos antes de permitir el acceso. El usuario puede elegir salir o desactivar el servicio desde Android. La app muestra una explicación con opción de cancelar antes de abrir los ajustes de Accesibilidad. No afirma ser una herramienta de asistencia para discapacidades: isAccessibilityTool=false.
+
+El servicio solo solicita typeWindowStateChanged, con canRetrieveWindowContent=false. No lee textos de pantalla, mensajes ni contraseñas. No solicita SMS, contactos ni escucha de notificaciones. PACKAGE_USAGE_STATS se usa para estadísticas locales y requiere autorización separada. INTERNET permite generar frases mediante OpenAI únicamente cuando el usuario configura su clave; se informa de los campos del objetivo enviados. Los hábitos se guardan localmente y la clave se cifra con Android Keystore.
+
+El APK de distribución no es depurable y conserva el identificador original. El código y la descripción de permisos pueden revisarse en https://github.com/Danielfus06/pulso-habits. No se ha intentado ocultar permisos ni desactivar Play Protect. Agradeceríamos revisar la clasificación del APK identificado por el hash facilitado.
+
+Antes de enviar: el formulario exige que el APK correspondiente a ese hash se haya subido a VirusTotal. Esa subida comparte el binario con un tercero y no se ha realizado. No sustituir este APK por otra versión manteniendo el mismo hash. No afirmar que Google ha aprobado la app ni que existe una publicación en Google Play.
