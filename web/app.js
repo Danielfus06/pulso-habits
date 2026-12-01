@@ -297,7 +297,7 @@ document.addEventListener('click', async event=>{
     case 'protection': state.protection = !state.protection; if (!state.protection) C.endFocus(state); save(); configure(); render(); break;
     case 'start-focus':
       if (!Object.keys(state.apps).some(id=>state.apps[id] && (nativeStatus.platform !== 'android' || deviceApps.some(x=>x.id === id)))) { toast('Selecciona al menos una app disponible para tu sesión.'); break; }
-      if (nativeStatus.platform === 'android' && !nativeStatus.accessibility) { toast('Activa primero la protección de Pulso en Accesibilidad.'); Android.openPermission('accessibility'); break; }
+      if (nativeStatus.platform === 'android' && !nativeStatus.accessibility) { permissionDisclosure('accessibility'); break; }
       if (!C.startFocus(state,duration)) break; save(); configure(); render(); toast('Este rato es tuyo. Empieza por una sola cosa.'); break;
     case 'end-focus': C.endFocus(state); save(); configure(); render(); toast('Sesión finalizada.'); break;
     case 'test-gate': showGate(id); break;

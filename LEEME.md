@@ -43,7 +43,7 @@ El acceso requiere Android Studio, Android Emulator, Platform Tools, una imagen 
 
 ### Android
 
-1. Copia **`release/Pulso-Android-1.3.apk`** a tu teléfono y ábrelo para instalarlo. Necesitas Android 8 o posterior.
+1. La compilación de distribución es **`release/Pulso-Android-1.3.1-release.apk`** (Android 8 o posterior). En el Samsung S24 se ha comunicado un bloqueo de Play Protect con 1.3: **la nueva firma no garantiza eliminarlo**. Consulta [la guía de distribución y revisión](docs/ANDROID-DISTRIBUCION.md) antes de instalar. No desinstales una versión anterior sin exportar tus datos.
 2. En Pulso, abre **Ajustes → Permisos de Android**.
 3. Activa **Tiempo de uso** para ver estadísticas de Instagram, TikTok y YouTube, junto con las nuevas apps que selecciones.
 4. Activa **Pausa sobre otras apps** para el servicio **Pulso · Pausa consciente**.

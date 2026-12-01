@@ -1,5 +1,13 @@
 plugins { id 'com.android.application' }
 
+def signingFile = rootProject.file('../.local/signing/key.properties')
+def signingProperties = new Properties()
+if (signingFile.exists()) signingFile.withInputStream { signingProperties.load(it) }
+def releaseRequested = gradle.startParameter.taskNames.any { it.toLowerCase().contains('release') }
+if (releaseRequested && !signingFile.exists()) {
+    throw new GradleException('Configura la firma privada con scripts/build-android-release.ps1 -InitializeSigning.')
+}
+
 android {
     namespace 'app.pulso.habits'
     compileSdk 36
@@ -7,10 +15,23 @@ android {
         applicationId 'app.pulso.habits'
         minSdk 26
         targetSdk 35
-        versionCode 4
-        versionName '1.3'
+        versionCode 5
+        versionName '1.3.1'
     }
     sourceSets { main { assets.srcDirs = ['../../web'] } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
-    buildTypes { debug { debuggable true }; release { minifyEnabled false } }
+    signingConfigs {
+        release {
+            if (signingFile.exists()) {
+                storeFile new File(signingFile.parentFile, signingProperties['storeFile'])
+                storePassword signingProperties['storePassword']
+                keyAlias signingProperties['keyAlias']
+                keyPassword signingProperties['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        debug { debuggable true }
+        release { debuggable false; minifyEnabled false; signingConfig signingConfigs.release }
+    }
 }

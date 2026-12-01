@@ -8,7 +8,13 @@
 
 Pulso es un proyecto personal que ayuda a convertir los objetivos diarios en acciones pequeñas y a reducir el uso automático de aplicaciones. Combina seguimiento de hábitos, sesiones de enfoque y una pausa de 60 segundos antes de entrar en las apps que el usuario quiere limitar.
 
-La versión actual es **1.3**. La interfaz es compartida entre plataformas; el bloqueo y la medición automática del uso se integran de forma nativa en Android.
+Android dispone de una compilación de distribución **1.3.1**; Windows permanece en **1.3**. La interfaz es compartida entre plataformas; el bloqueo y la medición automática del uso se integran de forma nativa en Android.
+
+## Instalación en Samsung S24 y Play Protect
+
+La instalación de la versión 1.3 fue bloqueada por Play Protect. La versión Android 1.3.1 añade una firma privada de distribución y exige informar sobre Accesibilidad también al iniciar Enfoque sin permiso. **No se ha confirmado que Google retire el bloqueo ni la instalación en un S24 físico.** El permiso necesario para la pausa puede seguir activando el bloqueo en APK recibidos desde WhatsApp o el navegador.
+
+Consulta [el diagnóstico y los pasos de revisión](docs/ANDROID-DISTRIBUCION.md). Los APK de depuración son para desarrollo y el emulador; no son la distribución para el teléfono.
 
 ## Un vistazo a la app
 
@@ -128,7 +134,7 @@ npm run build:windows
 
 En Windows, abre **`Probar-Android.cmd`** con doble clic. Inicia un teléfono Android virtual independiente (`Pulso_Demo`), instala el APK generado y abre Pulso en una ventana. Es la app móvil real, no la simulación de Windows.
 
-Requiere Android Studio con Android Emulator, Platform Tools y una imagen Android x86_64 instalada. El APK debe estar en `release/Pulso-Android-1.3.apk`; se genera con `npm run build:android`. La primera apertura puede tardar unos minutos y el teléfono virtual ocupa varios GB.
+Requiere Android Studio con Android Emulator, Platform Tools y una imagen Android x86_64 instalada. El APK debe estar en `release/Pulso-Android-1.3.1-debug.apk`; se genera con `npm run build:android`. La primera apertura puede tardar unos minutos y el teléfono virtual ocupa varios GB.
 
 Los datos del teléfono se guardan en `.local/android-demo/`, fuera de Git. Cerrar y volver a abrir conserva los hábitos. Si ya está abierto, el acceso reutiliza ese teléfono. Solo instala en `emulator-5562` tras comprobar que es `Pulso_Demo`; no utiliza teléfonos físicos ni el emulador temporal de las pruebas.
 

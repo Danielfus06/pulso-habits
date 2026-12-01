@@ -44,7 +44,7 @@ const {pathToFileURL}=require('node:url');
     await android.addInitScript(()=>{
       window.permission=true;
       const d=new Date(), day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-      window.Android={getState:()=>null,saveState:()=>{},configure:()=>{},getPauses:()=>'[]',listApps:()=>' {"apps":[]}',status:()=>JSON.stringify({platform:'android',usagePermission:permission,accessibility:false,hasKey:false}),getUsage:()=>JSON.stringify({[day]:{deviceTotal:200,socialTotal:50,instagram:0,youtube:20,'com.example.editor':90,socialApps:{youtube:20,'com.reddit.frontpage':30},socialLabels:{'com.reddit.frontpage':'Reddit'}}})};
+      window.Android={getState:()=>null,saveState:()=>{},configure:()=>{},getPauses:()=>'[]',listApps:()=>' {"apps":[{"id":"instagram","name":"Instagram"}]}',status:()=>JSON.stringify({platform:'android',usagePermission:permission,accessibility:false,hasKey:false}),getUsage:()=>JSON.stringify({[day]:{deviceTotal:200,socialTotal:50,instagram:0,youtube:20,'com.example.editor':90,socialApps:{youtube:20,'com.reddit.frontpage':30},socialLabels:{'com.reddit.frontpage':'Reddit'}}})};
     });
     await android.goto(pathToFileURL(path.resolve('web/index.html')).href);
     await android.waitForFunction(()=>document.querySelector('.social-donut').textContent.includes('25%'));
@@ -52,6 +52,17 @@ const {pathToFileURL}=require('node:url');
     assert.match(await android.locator('.metric-value').first().innerText(),/50/);
     await android.evaluate(async()=>{permission=false;await onNativeResume();});
     assert.match(await android.locator('.social-donut').getAttribute('aria-label'),/desconocido/);
+    // Starting focus without accessibility must show disclosure before opening settings.
+    await android.evaluate(()=>{window.openedPermissions=[];Android.openPermission=p=>openedPermissions.push(p);});
+    await android.locator('#mobile-nav [data-view="focus"]').click();
+    await android.getByRole('button',{name:'Empezar mi sesión'}).click();
+    await android.getByRole('button',{name:'Ir a los permisos'}).waitFor();
+    assert.deepEqual(await android.evaluate(()=>openedPermissions),[]);
+    await android.getByRole('button',{name:'Ahora no',exact:true}).click();
+    assert.deepEqual(await android.evaluate(()=>openedPermissions),[]);
+    await android.getByRole('button',{name:'Empezar mi sesión'}).click();
+    await android.getByRole('button',{name:'Ir a los permisos'}).click();
+    assert.deepEqual(await android.evaluate(()=>openedPermissions),['accessibility']);
     assert.deepEqual(errors,[]);
     console.log('PASS: social donut/manual validation, native classification independent of protection, revoked permission, daily focus accumulation/cancellation/restart/expiry and mobile layout.');
   } finally {await browser.close();}

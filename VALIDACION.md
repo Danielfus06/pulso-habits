@@ -1,4 +1,17 @@
-# Validación de Pulso 1.3
+# Validación de Android 1.3.1
+
+Comprobaciones del 1 de diciembre de 2026:
+
+- `npm test`: 15 pruebas aprobadas. `tests/ui.cjs`, `tests/focus.cjs` y `tests/insights.cjs` aprobadas, incluida la regresión del consentimiento antes de abrir Accesibilidad desde Enfoque (aceptar y cancelar).
+- Compilaciones `assembleDebug`, `assembleRelease` y `bundleRelease` correctas. APK de distribución verificado con `apksigner` (firma v2, RSA 3072, CN=Pulso Habits); AAB verificado con `jarsigner`. El certificado es autofirmado, como es habitual para claves de firma Android; no constituye una certificación de Google.
+- APK de distribución instalado y abierto en el emulador temporal `emulator-5560`, versión 1.3.1/código 5. Sin bandera DEBUGGABLE; `run-as` denegado por ser un paquete no depurable. Los archivos web empaquetados coinciden con el código actual.
+- **Prueba nativa completa NO aprobada:** `tests/android.cjs` falló dos veces en el cierre de la pausa de YouTube. El sistema volvió a Inicio, pero la superposición reapareció. Las comprobaciones posteriores de la espera de 60 segundos no se alcanzaron en esta ejecución. Es una incidencia pendiente del servicio existente, distinta del bloqueo de instalación; no se ha modificado ese servicio en esta actualización.
+- APK de distribución SHA-256: `53bc6ca2ea5e60aa662d02614b47734a6a7f775af0bfe82f4512d966dce4177f`.
+- Certificado SHA-256: `ce2b418d3a2c5df89dd68f72f02c237659f37788e38b2b45723456f5b80629fa`.
+- **Pendiente:** instalación en Samsung S24 físico y aceptación de Play Protect. Una instalación por ADB en emulador no reproduce ni demuestra la aceptación de una instalación desde WhatsApp. No se ha enviado ninguna apelación ni publicado en Google Play.
+- No se ha reconstruido ni validado un nuevo ejecutable Windows. Los resultados históricos siguientes corresponden a sus fechas y no sustituyen estas comprobaciones.
+
+# Validación histórica de Pulso 1.3
 
 Comprobaciones del 16 de noviembre de 2026:
 
