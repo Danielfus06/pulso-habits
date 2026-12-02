@@ -1,4 +1,16 @@
-# Validación de Android 1.3.2
+# Validación de Android 1.4
+
+Estado de entrega, 2 de diciembre de 2026:
+
+- Android utiliza eventos de uso y una ventana superpuesta; el manifiesto compilado no declara servicio de Accesibilidad. El servicio foreground solo opera durante sesiones activas. No usa wakelocks, alarmas ni red para detectar apps.
+- Compilaciones debug, APK release y AAB release correctas. Firma del APK verificada, conservando el certificado de 1.3.1/1.3.2. Versión 1.4, código 7.
+- `npm test` (15 pruebas), `tests/ui.cjs`, `tests/focus.cjs` y `tests/insights.cjs` aprobadas durante la implementación. Los archivos web del APK coinciden con el código de entrega.
+- La primera implementación sin Accesibilidad superó la prueba nativa de cierre, reapertura, minuto real, apps seleccionadas y estadísticas. Después se añadieron configuración en memoria, contadores y pruebas de suspensión de consultas. **No se recuperó un resultado final de esa última ejecución** y la repetición quedó interrumpida por la indisponibilidad del emulador temporal. Por tanto, la validación nativa completa del APK final queda pendiente.
+- El código evita consultar uso cuando la pantalla está apagada o bloqueada y detiene el servicio al finalizar. La prueba añadida verifica contador inmóvil, reanudación y parada, pero su resultado final no está confirmado. No se afirma una reducción medida de batería ni ausencia de calentamiento o retraso.
+- APK SHA-256: `022416d5bde469acbb50a12055761d2aef470d8ed78280e4f97401dffc3163ef`.
+- Pendientes en Samsung S24: aceptación de Play Protect, funcionamiento con las restricciones de Samsung y medición física de temperatura, batería y latencia. No se ha enviado ninguna solicitud externa.
+
+# Validación histórica de Android 1.3.2
 
 Comprobaciones del 1 de diciembre de 2026:
 

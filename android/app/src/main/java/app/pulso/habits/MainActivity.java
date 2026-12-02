@@ -65,7 +65,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void saveState(String json) { if (json.length() < 2000000) getSharedPreferences("pulso",MODE_PRIVATE).edit().putString("state",json).commit(); }
         @JavascriptInterface public String status() {
             JSONObject obj = new JSONObject();
-            try { obj.put("platform","android"); obj.put("hasKey",!SecureKey.read(MainActivity.this).isEmpty()); obj.put("usagePermission",UsageReader.permitted(MainActivity.this)); obj.put("accessibility",ProtectionService.instance != null); } catch (Exception ignored) {}
+            try { obj.put("platform","android"); obj.put("hasKey",!SecureKey.read(MainActivity.this).isEmpty()); obj.put("usagePermission",UsageReader.permitted(MainActivity.this)); obj.put("accessibility",Settings.canDrawOverlays(MainActivity.this) && UsageReader.permitted(MainActivity.this)); } catch (Exception ignored) {}
             return obj.toString();
         }
         @JavascriptInterface public String getUsage() { try { return UsageReader.read(MainActivity.this).toString(); } catch (Exception ex) { return "{}"; } }
@@ -83,10 +83,10 @@ public class MainActivity extends Activity {
             return result.get();
         }
         @JavascriptInterface public void configure(String json) {
-            try { new JSONObject(json); getSharedPreferences("pulso",MODE_PRIVATE).edit().putString("protection",json).commit(); runOnUiThread(()->{ if (ProtectionService.instance != null) ProtectionService.instance.configurationChanged(); }); } catch (Exception ignored) {}
+            try { new JSONObject(json); getSharedPreferences("pulso",MODE_PRIVATE).edit().putString("protection",json).commit(); runOnUiThread(()->{ if (ProtectionService.instance != null) ProtectionService.instance.configurationChanged(); else if (Settings.canDrawOverlays(MainActivity.this) && UsageReader.permitted(MainActivity.this) && getSharedPreferences("pulso",MODE_PRIVATE).getString("protection","{}").contains("focusUntil")) { try { JSONObject cfg=new JSONObject(json); if(cfg.optBoolean("enabled") && cfg.optLong("focusUntil")>System.currentTimeMillis()) startForegroundService(new Intent(MainActivity.this,ProtectionService.class)); } catch(Exception ignored) {} } }); } catch (Exception ignored) {}
         }
         @JavascriptInterface public void openPermission(String permission) {
-            runOnUiThread(()->{ Intent intent = new Intent("usage".equals(permission) ? Settings.ACTION_USAGE_ACCESS_SETTINGS : Settings.ACTION_ACCESSIBILITY_SETTINGS); if ("usage".equals(permission)) intent.setData(Uri.parse("package:"+getPackageName())); try { startActivity(intent); } catch (Exception ex) { startActivity(new Intent(Settings.ACTION_SETTINGS)); } });
+            runOnUiThread(()->{ Intent intent = new Intent("usage".equals(permission) ? Settings.ACTION_USAGE_ACCESS_SETTINGS : Settings.ACTION_MANAGE_OVERLAY_PERMISSION); intent.setData(Uri.parse("package:"+getPackageName())); try { startActivity(intent); } catch (Exception ex) { startActivity(new Intent(Settings.ACTION_SETTINGS)); } });
         }
         @JavascriptInterface public String saveKey(String value) {
             try { if (value.length() > 500) throw new Exception("Clave no válida."); SecureKey.save(MainActivity.this,value.trim()); return "{\"ok\":true}"; }

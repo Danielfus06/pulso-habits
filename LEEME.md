@@ -43,13 +43,15 @@ El acceso requiere Android Studio, Android Emulator, Platform Tools, una imagen 
 
 ### Android
 
-1. La compilación de distribución es **`release/Pulso-Android-1.3.2-release.apk`** (Android 8 o posterior). En el Samsung S24 se ha comunicado un bloqueo de Play Protect con 1.3: **la nueva firma no garantiza eliminarlo**. Consulta [la guía de distribución y revisión](docs/ANDROID-DISTRIBUCION.md) antes de instalar. No desinstales una versión anterior sin exportar tus datos.
+1. La compilación de distribución es **`release/Pulso-Android-1.4-release.apk`** (Android 8 o posterior). En el Samsung S24 se ha comunicado un bloqueo de Play Protect con 1.3: **la nueva firma no garantiza eliminarlo**. Consulta [la guía de distribución y revisión](docs/ANDROID-DISTRIBUCION.md) antes de instalar. No desinstales una versión anterior sin exportar tus datos.
 2. En Pulso, abre **Ajustes → Permisos de Android**.
 3. Activa **Tiempo de uso** para ver estadísticas de Instagram, TikTok y YouTube, junto con las nuevas apps que selecciones.
-4. Activa **Pausa sobre otras apps** para el servicio **Pulso · Pausa consciente**.
+4. Activa **Pausa sobre otras apps** y permite **Mostrar sobre otras aplicaciones**. No requiere Accesibilidad.
 5. En **Enfoque → Elegir aplicaciones**, busca y marca las apps que quieres proteger. Pulso, los ajustes, los lanzadores, los teclados y las apps de llamadas quedan fuera de la selección para mantener el acceso al teléfono.
 
-Pulso explica qué hace cada permiso antes de abrir los ajustes de Android. Algunas versiones de Android exigen permitir los ajustes restringidos de una app instalada desde un APK antes de activar su accesibilidad. La disponibilidad y los nombres exactos dependen del fabricante.
+6. Inicia una sesión en **Enfoque**. Solo mientras dure se vigilan las aplicaciones; puedes terminarla desde Pulso. La notificación de enfoque lleva a la app.
+
+Pulso explica cada permiso. Sin una sesión activa no bloquea apps. No consulta eventos de uso con la pantalla apagada o bloqueada; no necesita desactivar las protecciones del teléfono.
 
 ## Qué incluye
 

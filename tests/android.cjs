@@ -14,13 +14,12 @@ function tap(bounds) { assert.equal(bounds.length,4); adb('shell','input','tap',
 function openYouTube() { adb('shell','monkey','-p','com.google.android.youtube','-c','android.intent.category.LAUNCHER','1'); }
 (async()=>{
   assert.equal(adb('shell','getprop','sys.boot_completed'),'1','Emulator not ready');
-  console.log(execFileSync(adbPath,['-s',serial,'install','-r',path.resolve('release/Pulso-Android-1.3.2-debug.apk')],{encoding:'utf8',timeout:120000}).trim());
+  console.log(execFileSync(adbPath,['-s',serial,'install','-r',path.resolve('release/Pulso-Android-1.4-debug.apk')],{encoding:'utf8',timeout:120000}).trim());
   adb('shell','pm','clear','app.pulso.habits');
   adb('shell','am','start','-n','app.pulso.habits/.MainActivity');
   await sleep(2500);
   adb('shell','appops','set','app.pulso.habits','GET_USAGE_STATS','allow');
-  adb('shell','settings','put','secure','enabled_accessibility_services','app.pulso.habits/app.pulso.habits.ProtectionService');
-  adb('shell','settings','put','secure','accessibility_enabled','1');
+  adb('shell','appops','set','app.pulso.habits','SYSTEM_ALERT_WINDOW','allow');
   await sleep(2000);
   let browser;
   for (let attempt=0;attempt<15;attempt++) {
@@ -59,6 +58,8 @@ function openYouTube() { adb('shell','monkey','-p','com.google.android.youtube',
   await page.getByRole('switch',{name:'Proteger YouTube',exact:true}).click();
   await page.locator('#mobile-nav button[data-view="home"]').click();
   screenshot('android-dashboard.png');
+  await page.evaluate(()=>{ C.startFocus(state,137); save(); configure(); });
+  await sleep(1500);
   openYouTube(); await sleep(2500);
   const diagnostics = ()=>{
     const output = adb('shell','dumpsys','activity','service','app.pulso.habits/.ProtectionService');
@@ -109,7 +110,15 @@ function openYouTube() { adb('shell','monkey','-p','com.google.android.youtube',
   await page.locator('#mobile-nav button[data-view="home"]').click();
   assert.match(await page.locator('.social-donut').getAttribute('aria-label'),/Uso social/);
   screenshot('android-insights-1.3.png');
-  const runtime = adb('logcat','-d','-s','AndroidRuntime:E');
+  adb('shell','input','keyevent','223'); await sleep(2500);
+  const sleepingQueries=diagnostics().queries;
+  await sleep(4000);
+  assert.equal(diagnostics().queries,sleepingQueries,'No usage queries while screen is off');
+  adb('shell','input','keyevent','224'); adb('shell','wm','dismiss-keyguard'); await sleep(2500);
+  assert.ok(diagnostics().queries>sleepingQueries,'Polling resumes after wake');
+  await page.evaluate(()=>{ C.endFocus(state); save(); configure(); }); await sleep(2500);
+  assert.equal(await page.evaluate(()=>JSON.parse(Android.diagnostics()).queries),undefined,'Service stops after ending focus');
+  const runtime = adb('logcat' ,'-d','-s','AndroidRuntime:E');
   assert.ok(!runtime.includes('FATAL EXCEPTION'),'Android crashed: '+runtime);
   await browser.close();
   console.log('PASS: native minute completed; installed-app discovery, extra app selected and blocked, unselected app allowed, custom duration stored, no Android crashes.');

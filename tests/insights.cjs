@@ -53,7 +53,7 @@ const {pathToFileURL}=require('node:url');
     await android.evaluate(async()=>{permission=false;await onNativeResume();});
     assert.match(await android.locator('.social-donut').getAttribute('aria-label'),/desconocido/);
     // Starting focus without accessibility must show disclosure before opening settings.
-    await android.evaluate(()=>{window.openedPermissions=[];Android.openPermission=p=>openedPermissions.push(p);});
+    await android.evaluate(async()=>{permission=true;await onNativeResume();window.openedPermissions=[];Android.openPermission=p=>openedPermissions.push(p);});
     await android.locator('#mobile-nav [data-view="focus"]').click();
     await android.getByRole('button',{name:'Empezar mi sesión'}).click();
     await android.getByRole('button',{name:'Ir a los permisos'}).waitFor();

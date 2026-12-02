@@ -1,60 +1,25 @@
-# Android: distribución y bloqueo de Play Protect
+# Android 1.4: pausa sin Accesibilidad
 
-## Estado a 1 de diciembre de 2026
+La versión 1.4 elimina el servicio de Accesibilidad del manifiesto. Usa PACKAGE_USAGE_STATS para consultar cambios recientes de app y SYSTEM_ALERT_WINDOW para mostrar una pausa. Un servicio foreground de tipo specialUse, declarado para sesiones voluntarias de enfoque, mantiene una notificación con acceso a Pulso. INTERNET se conserva para la IA opcional. No solicita SMS, contactos ni escucha de notificaciones.
 
-Un usuario con Samsung S24 recibió «Aplicación bloqueada para proteger tu dispositivo» al instalar Pulso 1.3 desde WhatsApp. No es un fallo de descarga. El texto coincide con la protección de Google frente a APK instalados desde Internet que declaran permisos sensibles. Pulso declara un servicio de Accesibilidad para interponer la pausa de 60 segundos en las aplicaciones elegidas.
+## Uso
 
-La documentación de [Google sobre este aviso](https://developers.google.com/android/play-protect/warning-dev-guidance#app-blocked) indica revisar permisos, consentimiento y seguridad y, si el bloqueo se considera erróneo, solicitar revisión. Ni cambiar de nombre el APK ni firmarlo garantiza su aceptación. El aviso de la captura corresponde a Google Play Protect, no al Bloqueador automático de Samsung.
+Instala `release/Pulso-Android-1.4-release.apk`. En Ajustes concede Tiempo de uso y Mostrar sobre otras apps. Selecciona las apps en Enfoque y empieza una sesión. La pausa de 60 segundos solo funciona durante sesiones activas. Al terminar o retirar permisos, el servicio se detiene. Si Android mata el proceso, no se reinicia automáticamente: abre Pulso y comprueba la sesión. No es un control parental ni un bloqueo imposible de eludir.
 
-## Cambios de Android 1.3.2
+## Consumo y límites
 
-La pausa distingue ahora actividades declaradas de las ventanas internas que pueden emitir eventos incluso con su app en segundo plano. Los eventos antiguos se descartan. Se conserva la firma de 1.3.1. El usuario confirma que 1.3.1 también queda bloqueada: la solicitud preparada está en [PLAY-PROTECT-REVISION.txt](PLAY-PROTECT-REVISION.txt), pendiente de autorización, correo y envío.
+- Un solo trabajo de lectura a la vez, fuera del hilo de interfaz; consultas incrementales, limitadas a los últimos cinco segundos.
+- Ciclo de 750 ms con pantalla encendida y desbloqueada. No se recorre el historial diario para detectar apps.
+- Con pantalla apagada o bloqueada no consulta uso y retira la superposición. Comprueba el estado cada dos segundos mientras la CPU está despierta; no usa wakelocks ni alarmas para despertarla.
+- Configuración en memoria, catálogo actualizado al cambiar configuración, sin tráfico de red para detectar apps.
+- No se garantiza latencia cero: normalmente uno o dos ciclos más los retrasos del sistema. Algunas apps pueden ocultar superposiciones; Samsung puede limitar servicios. No hay medición física de temperatura o batería en S24.
 
-## Cambios previos de Android 1.3.1
+## Instalación y distribución
 
-- Compilación `release`, sin depuración de la aplicación ni de WebView, con firma privada estable. El APK 1.3 anterior se generaba con `assembleDebug`.
-- Paquete AAB firmado para preparar la distribución a través de Google Play, sujeto a cuenta, declaraciones y revisión de Google. No está publicado en Play.
-- Iniciar Enfoque sin Accesibilidad muestra primero la explicación y la opción de cancelar. Antes ese acceso concreto abría directamente los ajustes.
-- Conserva el identificador `app.pulso.habits` y las funciones de bloqueo; no oculta ni elimina permisos para intentar sortear la comprobación.
+La firma es la misma que en 1.3.1 y 1.3.2. Se han conservado los APK previos. Una versión antigua de depuración tiene otra firma: exporta tus datos antes de plantear reinstalar. No borres datos para intentar resolver Play Protect.
 
-**Pendiente:** aceptación de Play Protect y prueba en un Samsung S24 físico. Las comprobaciones locales no certifican la aceptación por Google.
+`npm run build:android` genera el APK debug para el emulador. `powershell -ExecutionPolicy Bypass -File scripts/build-android-release.ps1` genera APK y AAB firmados. Para una primera compilación local se requiere `-InitializeSigning`. Conserva privadamente `.local/signing/`, nunca la subas a GitHub.
 
-La reaparición de la pausa detectada en 1.3.1 se corrige en 1.3.2. Consulta [los resultados y límites de validación](../VALIDACION.md).
+El usuario confirmó el bloqueo de Play Protect de 1.3.1. **La aceptación de 1.4 en el S24 sigue pendiente.** Eliminar Accesibilidad reduce los permisos usados, no constituye una aprobación de Google. No se ha enviado la [solicitud preparada para 1.3.1](PLAY-PROTECT-REVISION.txt), por decisión del propietario.
 
-## Permisos y datos revisados
-
-| Acceso | Uso real |
-| --- | --- |
-| INTERNET | Peticiones HTTPS a OpenAI si el usuario conecta su clave. Se envían objetivo, motivo, racha, tipo y tono para generar frases; no el historial de pantalla. |
-| PACKAGE_USAGE_STATS | Tiempos de uso y pantalla para estadísticas locales, con autorización en ajustes. |
-| Servicio protegido por BIND_ACCESSIBILITY_SERVICE | Eventos de cambio de ventana para identificar la app abierta y mostrar una pausa sobre las seleccionadas. Salir lleva a Inicio. |
-
-El servicio declara `canRetrieveWindowContent=false`, solo `typeWindowStateChanged` e `isAccessibilityTool=false`. Consulta nombre de paquete y clase; no solicita SMS, contactos, micrófono, cámara ni escucha de notificaciones. No se presenta como una herramienta para discapacidades. Los hábitos se guardan localmente y la clave de IA se cifra con Android Keystore. Este inventario describe el código revisado; no equivale a una auditoría independiente o aprobación de Google.
-
-## Generar los paquetes
-
-En Windows, con Android SDK y Java configurados:
-
-```powershell
-# Solo la primera vez: genera una clave privada local.
-powershell -ExecutionPolicy Bypass -File scripts/build-android-release.ps1 -InitializeSigning
-# Siguientes versiones: reutiliza la misma clave.
-powershell -ExecutionPolicy Bypass -File scripts/build-android-release.ps1
-```
-
-Resultados: `release/Pulso-Android-1.3.2-release.apk` y `release/Pulso-Android-1.3.2-release.aab`. El AAB se sube a Play Console; no se instala directamente en el móvil. `npm run build:android` sigue creando `release/Pulso-Android-1.3.2-debug.apk` para pruebas y emulador.
-
-La clave y sus contraseñas están en `.local/signing/`, excluidas de Git. Mantén una copia privada y segura de esa carpeta: es necesaria para firmar las actualizaciones. No la compartas ni la subas a GitHub.
-
-### Si ya hay una versión instalada
-
-La firma de distribución difiere de la firma de desarrollo anterior. Android no permite actualizar entre ambas firmas. **Exporta primero desde Ajustes → Exportar copia** y comprueba que conservas el archivo antes de plantear reinstalar. No borres datos para resolver un aviso de Play Protect: eso no retira el bloqueo. Si 1.3 nunca llegó a instalarse, no hay datos de esa instalación que migrar.
-
-## Revisión externa necesaria
-
-1. Para el aviso de Play Protect, prepara el APK exacto bloqueado y calcula su SHA-256 (`Get-FileHash ruta.apk -Algorithm SHA256`). El hash de 1.3 no sirve para 1.3.1.
-2. El [formulario oficial de revisión](https://support.google.com/googleplay/android-developer/contact/protectappeals) pide correo, paquete, SHA-256 del APK subido a VirusTotal y explicación. La subida a VirusTotal comparte el binario con un servicio externo; debe hacerla o autorizarla el propietario. No se ha enviado ninguna solicitud.
-3. Explica la finalidad de hábitos, la elección voluntaria de apps, el consentimiento previo, la salida siempre disponible y el alcance limitado de Accesibilidad. Adjunta los datos correspondientes al APK realmente bloqueado. La revisión no garantiza la retirada del aviso.
-4. Como distribución mantenible, prepara una prueba en Google Play con el AAB y las declaraciones de privacidad y Accesibilidad que solicite Play Console. Tener un AAB firmado no implica haber superado esa revisión.
-
-No se recomienda desactivar Play Protect ni otras protecciones del S24 para resolver esta incidencia.
+Referencias: [UsageStatsManager](https://developer.android.com/reference/android/app/usage/UsageStatsManager), [ventanas superpuestas](https://developer.android.com/reference/android/view/WindowManager.LayoutParams#TYPE_APPLICATION_OVERLAY), [servicios foreground](https://developer.android.com/develop/background-work/services/fgs/service-types), [Play Protect](https://developers.google.com/android/play-protect/warning-dev-guidance).
