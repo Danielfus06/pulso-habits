@@ -1,0 +1,41 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome',headless:true});
+ try{
+  const context=await browser.newContext({viewport:{width:390,height:844}});
+  const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('http://127.0.0.1:4173/');
+  await page.locator('#manual-card').waitFor();
+  await page.locator('[data-manual="instagram"]').click();
+  await page.getByLabel('Instagram · minutos').fill('30');
+  await page.getByRole('button',{name:'Añadir minutos',exact:true}).click();
+  await page.locator('[data-manual="work"]').click();
+  await page.getByLabel('Trabajo y estudio · minutos').fill('30');
+  await page.getByRole('button',{name:'Añadir minutos',exact:true}).click();
+  assert.match(await page.locator('.social-donut').getAttribute('aria-label'),/50%/);
+  await page.reload();assert.match(await page.locator('[data-manual="instagram"]').innerText(),/30/);
+  await page.goto('http://127.0.0.1:4173/?record=1');
+  await page.locator('#manual-categories').waitFor();
+  await page.getByLabel('Trabajo y estudio · minutos').fill('1440');
+  await page.getByRole('button',{name:'Guardar totales',exact:true}).click();
+  assert.match(await page.locator('#manual-error').innerText(),/24 horas/);
+  await page.goto('http://127.0.0.1:4173/pause.html?app=tiktok');
+  await page.clock.install();
+  await page.locator('#enter').click();
+  assert.equal(await page.locator('#enter').isDisabled(),true);
+  await page.clock.fastForward(59000);assert.equal(await page.locator('#enter').isDisabled(),true);
+  await page.reload();assert.equal(await page.locator('#enter').isDisabled(),true);
+  await page.clock.fastForward(1500);assert.equal(await page.locator('#enter').isEnabled(),true);
+  assert.match(await page.locator('#enter').innerText(),/TikTok/);
+  await page.goto('http://127.0.0.1:4173/');
+  await page.evaluate(()=>navigator.serviceWorker.ready);
+  await page.reload();
+  assert.equal(await page.evaluate(()=>!!navigator.serviceWorker.controller),true);
+  await context.setOffline(true);await page.reload();await page.locator('#manual-card').waitFor();
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  await page.screenshot({path:'test-results/iphone-web.png',fullPage:true});
+  assert.deepEqual(errors,[]);
+  console.log('PASS: manual categories, additive totals, persistence, validation, 60s gate/reload, offline shell and mobile width.');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exit(1);});

@@ -16,6 +16,16 @@ Android 1.4 sustituye Accesibilidad por eventos de uso y el permiso «Mostrar so
 
 La detección no es instantánea: puede tardar aproximadamente uno o dos ciclos de consulta, más los retrasos de Android. No se ha medido consumo ni temperatura en un S24 físico y no se garantiza aceptación de Play Protect. No se ha enviado ninguna apelación. [Instalación y límites](docs/ANDROID-DISTRIBUCION.md).
 
+## iPhone: web instalable y Atajos
+
+[Abre Pulso web](https://danielfus06.github.io/pulso-habits/) desde Safari y añádela a la pantalla de inicio. [Guía de configuración de iPhone](https://danielfus06.github.io/pulso-habits/iphone.html).
+
+Incluye hábitos, rachas, sesiones, frases locales, registro manual por categorías y una pausa voluntaria de 60 segundos en una página independiente. La tarjeta de registro suma minutos y permite corregir los totales; el gráfico distingue social y resto. El acceso desde el widget de Atajos abre el formulario, **no es un widget nativo con estadísticas en vivo**.
+
+La guía indica cómo crear automatizaciones «al abrir una app» y un atajo de entrada con autorización temporal de cinco minutos para evitar bucles. Deben configurarse en el iPhone; no se han instalado remotamente ni probado en un dispositivo iOS físico. Safari y la web instalada pueden tener almacenamiento separado. No hay lectura automática de Tiempo de uso, bloqueo del sistema ni IA conectada en la web. Exporta copias de tus datos desde Ajustes.
+
+La web utiliza almacenamiento local y caché de recursos para funcionar sin conexión tras la primera carga. GitHub Pages publica solo `web/`; no recibe los hábitos ni las claves privadas. `node tests/iphone.cjs` comprueba registro, pausa y caché con el servidor local de `npm run dev` activo.
+
 ## Un vistazo a la app
 
 ### Panel principal

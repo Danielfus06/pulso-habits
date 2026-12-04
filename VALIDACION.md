@@ -1,3 +1,11 @@
+# Web para iPhone · 4 de diciembre de 2026
+
+- Pruebas en Chrome con tamaño móvil: suma de categorías, corrección de totales, límite de 24 horas, persistencia al recargar, enlace directo al formulario, gráfico social/resto, espera no disponible antes de 60 segundos y recuperación del contador tras recarga.
+- Service worker: primera carga, control de la página y reapertura sin red aprobadas; sin desbordamiento horizontal a 390 px.
+- Regresiones: `npm test` (15), `tests/ui.cjs`, `tests/focus.cjs`, `tests/insights.cjs` aprobadas.
+- No se ha probado Safari/iPhone físico ni ejecutado las automatizaciones personales. La guía requiere configurarlas en el teléfono; su funcionamiento puede variar con iOS. El widget de Atajos es un acceso al registro, no una pantalla de estadísticas nativa.
+- La pausa es voluntaria, usa el reloj del dispositivo y no impide salir. Las frases son locales. No se conectan claves ni se suben registros personales a GitHub.
+
 # Validación de Android 1.4
 
 Estado de entrega, 2 de diciembre de 2026:
