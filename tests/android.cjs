@@ -14,7 +14,7 @@ function tap(bounds) { assert.equal(bounds.length,4); adb('shell','input','tap',
 function openYouTube() { adb('shell','monkey','-p','com.google.android.youtube','-c','android.intent.category.LAUNCHER','1'); }
 (async()=>{
   assert.equal(adb('shell','getprop','sys.boot_completed'),'1','Emulator not ready');
-  console.log(execFileSync(adbPath,['-s',serial,'install','-r',path.resolve('release/Pulso-Android-1.4-debug.apk')],{encoding:'utf8',timeout:120000}).trim());
+  console.log(execFileSync(adbPath,['-s',serial,'install','-r',path.resolve('release/Pulso-Android-1.4.1-debug.apk')],{encoding:'utf8',timeout:120000}).trim());
   adb('shell','pm','clear','app.pulso.habits');
   adb('shell','am','start','-n','app.pulso.habits/.MainActivity');
   await sleep(2500);

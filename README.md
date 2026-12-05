@@ -8,13 +8,13 @@
 
 Pulso es un proyecto personal que ayuda a convertir los objetivos diarios en acciones pequeñas y a reducir el uso automático de aplicaciones. Combina seguimiento de hábitos, sesiones de enfoque y una pausa de 60 segundos antes de entrar en las apps que el usuario quiere limitar.
 
-Android dispone de una compilación de distribución **1.4**; Windows permanece en **1.3**. La interfaz es compartida entre plataformas; el bloqueo y la medición automática del uso se integran de forma nativa en Android.
+Android dispone de una compilación de distribución **1.4.1**; Windows permanece en **1.3**. La interfaz es compartida entre plataformas; el bloqueo y la medición automática del uso se integran de forma nativa en Android.
 
-## Instalación en Samsung S24 y Play Protect
+## Instalación en Samsung S24 y permisos
 
 Android 1.4 sustituye Accesibilidad por eventos de uso y el permiso «Mostrar sobre otras apps». La pausa funciona **solo durante una sesión de enfoque iniciada por el usuario**. Consulta incrementales cada 750 ms en un hilo de trabajo, sin consultas de uso con pantalla apagada o bloqueada, sin mantener despierta la CPU y sin reinicio automático del servicio. El proceso termina al acabar la sesión o retirar permisos.
 
-La detección no es instantánea: puede tardar aproximadamente uno o dos ciclos de consulta, más los retrasos de Android. No se ha medido consumo ni temperatura en un S24 físico y no se garantiza aceptación de Play Protect. No se ha enviado ninguna apelación. [Instalación y límites](docs/ANDROID-DISTRIBUCION.md).
+La detección no es instantánea: puede tardar aproximadamente uno o dos ciclos de consulta, más los retrasos de Android. El propietario confirma que 1.4 se instala en su S24, pero Android restringe el permiso de datos de uso. 1.4.1 incorpora ayuda y acceso directo a la información de Pulso para seguir el procedimiento de Google. No se ha medido consumo ni temperatura en el teléfono. No se ha enviado ninguna apelación. [Instalación y límites](docs/ANDROID-DISTRIBUCION.md).
 
 ## iPhone: web instalable y Atajos
 
@@ -144,7 +144,7 @@ npm run build:windows
 
 En Windows, abre **`Probar-Android.cmd`** con doble clic. Inicia un teléfono Android virtual independiente (`Pulso_Demo`), instala el APK generado y abre Pulso en una ventana. Es la app móvil real, no la simulación de Windows.
 
-Requiere Android Studio con Android Emulator, Platform Tools y una imagen Android x86_64 instalada. El APK debe estar en `release/Pulso-Android-1.4-debug.apk`; se genera con `npm run build:android`. La primera apertura puede tardar unos minutos y el teléfono virtual ocupa varios GB.
+Requiere Android Studio con Android Emulator, Platform Tools y una imagen Android x86_64 instalada. El APK debe estar en `release/Pulso-Android-1.4.1-debug.apk`; se genera con `npm run build:android`. La primera apertura puede tardar unos minutos y el teléfono virtual ocupa varios GB.
 
 Los datos del teléfono se guardan en `.local/android-demo/`, fuera de Git. Cerrar y volver a abrir conserva los hábitos. Si ya está abierto, el acceso reutiliza ese teléfono. Solo instala en `emulator-5562` tras comprobar que es `Pulso_Demo`; no utiliza teléfonos físicos ni el emulador temporal de las pruebas.
 

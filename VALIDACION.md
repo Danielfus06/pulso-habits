@@ -1,3 +1,12 @@
+# Android 1.4.1 · 5 de diciembre de 2026
+
+- APK y AAB release compilados, además del APK debug. APK 1.4.1/código 8 con firma verificada, mismo certificado que 1.4. `npm test`: 15 pruebas aprobadas. SHA-256 del APK release: `ca7063b3ad7d75834d900fcbdf5ef9946b04d482417474469028f5e8a367e6f7`.
+- El usuario confirma instalación de 1.4 en Samsung S24. Sus capturas muestran denegación del acceso a datos de uso por «ajustes restringidos», no un bloqueo de descarga.
+- Ayuda con los pasos oficiales, cancelación, acceso a información de Pulso y vuelta al permiso original. El puente nativo admite únicamente los destinos de uso, superposición e información de esta aplicación.
+- `tests/insights.cjs` verifica con puente Android simulado que no se inicia Enfoque sin permiso, no se abre ningún ajuste sin pulsar el botón, la ayuda abre app-info y la vuelta conserva el destino usage. UI y Enfoque aprobados.
+- No se automatiza la autorización ni se desactiva Play Protect. No se ha comprobado que Samsung muestre o acepte «Permitir ajustes restringidos» en el teléfono físico. La ayuda no equivale a retirar la restricción.
+- No se repite la prueba completa del servicio de bloqueo, cuyo funcionamiento no cambia en esta revisión; sigue vigente la limitación de validación nativa final anotada para 1.4.
+
 # Web para iPhone · 4 de diciembre de 2026
 
 - Pruebas en Chrome con tamaño móvil: suma de categorías, corrección de totales, límite de 24 horas, persistencia al recargar, enlace directo al formulario, gráfico social/resto, espera no disponible antes de 60 segundos y recuperación del contador tras recarga.

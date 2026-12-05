@@ -30,7 +30,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'La compilación de distribución ha fallado.' }
     $outputDir = Join-Path $projectRoot 'release'
     New-Item -ItemType Directory -Force $outputDir | Out-Null
-    Copy-Item -LiteralPath 'app\build\outputs\apk\release\app-release.apk' -Destination (Join-Path $outputDir 'Pulso-Android-1.4-release.apk') -Force
-    Copy-Item -LiteralPath 'app\build\outputs\bundle\release\app-release.aab' -Destination (Join-Path $outputDir 'Pulso-Android-1.4-release.aab') -Force
-    Get-FileHash (Join-Path $outputDir 'Pulso-Android-1.4-release.apk') -Algorithm SHA256 | Format-List
+    Copy-Item -LiteralPath 'app\build\outputs\apk\release\app-release.apk' -Destination (Join-Path $outputDir 'Pulso-Android-1.4.1-release.apk') -Force
+    Copy-Item -LiteralPath 'app\build\outputs\bundle\release\app-release.aab' -Destination (Join-Path $outputDir 'Pulso-Android-1.4.1-release.aab') -Force
+    Get-FileHash (Join-Path $outputDir 'Pulso-Android-1.4.1-release.apk') -Algorithm SHA256 | Format-List
 } finally { Pop-Location }

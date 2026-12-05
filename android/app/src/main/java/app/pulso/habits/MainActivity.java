@@ -86,7 +86,18 @@ public class MainActivity extends Activity {
             try { new JSONObject(json); getSharedPreferences("pulso",MODE_PRIVATE).edit().putString("protection",json).commit(); runOnUiThread(()->{ if (ProtectionService.instance != null) ProtectionService.instance.configurationChanged(); else if (Settings.canDrawOverlays(MainActivity.this) && UsageReader.permitted(MainActivity.this) && getSharedPreferences("pulso",MODE_PRIVATE).getString("protection","{}").contains("focusUntil")) { try { JSONObject cfg=new JSONObject(json); if(cfg.optBoolean("enabled") && cfg.optLong("focusUntil")>System.currentTimeMillis()) startForegroundService(new Intent(MainActivity.this,ProtectionService.class)); } catch(Exception ignored) {} } }); } catch (Exception ignored) {}
         }
         @JavascriptInterface public void openPermission(String permission) {
-            runOnUiThread(()->{ Intent intent = new Intent("usage".equals(permission) ? Settings.ACTION_USAGE_ACCESS_SETTINGS : Settings.ACTION_MANAGE_OVERLAY_PERMISSION); intent.setData(Uri.parse("package:"+getPackageName())); try { startActivity(intent); } catch (Exception ex) { startActivity(new Intent(Settings.ACTION_SETTINGS)); } });
+            final String action;
+            switch (permission) {
+                case "usage": action = Settings.ACTION_USAGE_ACCESS_SETTINGS; break;
+                case "accessibility": action = Settings.ACTION_MANAGE_OVERLAY_PERMISSION; break; // Legacy bridge name, no accessibility service.
+                case "app-info": action = Settings.ACTION_APPLICATION_DETAILS_SETTINGS; break;
+                default: return;
+            }
+            runOnUiThread(()->{
+                Intent intent = new Intent(action, Uri.parse("package:"+getPackageName()));
+                try { startActivity(intent); }
+                catch (Exception ex) { Toast.makeText(MainActivity.this,"Abre Ajustes → Aplicaciones → Pulso para gestionar sus permisos.",Toast.LENGTH_LONG).show(); }
+            });
         }
         @JavascriptInterface public String saveKey(String value) {
             try { if (value.length() > 500) throw new Exception("Clave no válida."); SecureKey.save(MainActivity.this,value.trim()); return "{\"ok\":true}"; }
