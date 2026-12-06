@@ -3,7 +3,7 @@ const requested=new URLSearchParams(location.search).get('app');
 const app=Object.hasOwn(apps,requested)?requested:'instagram';
 document.querySelector('#app-label').textContent='ANTES DE ABRIR '+apps[app].toUpperCase();
 let tone='directo';try{tone=JSON.parse(localStorage.getItem('pulso-state'))?.tone||tone;}catch{}
-document.querySelector('#phrase').textContent=PulsoCore.localQuote('screen',tone,Math.floor(Math.random()*100));
+document.querySelector('#phrase').textContent=PulsoCore.localQuote('screen',tone);
 const key='pulso-pause-'+app, enter=document.querySelector('#enter');
 let deadline=0,timer;
 try{const saved=Number(sessionStorage.getItem(key));if(saved>0&&saved<=Date.now()+60000)deadline=saved;}catch{}

@@ -7,6 +7,8 @@ const adbPath = path.join(process.env.LOCALAPPDATA,'Android/Sdk/platform-tools/a
 const serial = 'emulator-5560';
 const adb = (...args)=>execFileSync(adbPath,['-s',serial,...args],{encoding:'utf8',timeout:30000}).trim();
 const sleep = ms=>new Promise(resolve=>setTimeout(resolve,ms));
+let previousScreenTimeout;
+let attachedBrowser;
 function screenshot(name) { fs.writeFileSync('test-results/'+name,execFileSync(adbPath,['-s',serial,'exec-out','screencap','-p'],{timeout:10000,maxBuffer:12*1024*1024})); }
 // UiAutomator's shell dump suppresses accessibility services. Read the test app's
 // debug-only layout bounds and send real touch input without stopping its service.
@@ -14,7 +16,13 @@ function tap(bounds) { assert.equal(bounds.length,4); adb('shell','input','tap',
 function openYouTube() { adb('shell','monkey','-p','com.google.android.youtube','-c','android.intent.category.LAUNCHER','1'); }
 (async()=>{
   assert.equal(adb('shell','getprop','sys.boot_completed'),'1','Emulator not ready');
-  console.log(execFileSync(adbPath,['-s',serial,'install','-r',path.resolve('release/Pulso-Android-1.4.1-debug.apk')],{encoding:'utf8',timeout:120000}).trim());
+  previousScreenTimeout=adb('shell','settings','get','system','screen_off_timeout');
+  adb('shell','settings','put','system','screen_off_timeout','600000');
+  adb('shell','input','keyevent','224'); adb('shell','wm','dismiss-keyguard');
+  // Avoid YouTube's first-run notification dialog becoming the foreground app.
+  // This fixture setup is confined to the disposable emulator above.
+  adb('shell','pm','grant','com.google.android.youtube','android.permission.POST_NOTIFICATIONS');
+  console.log(execFileSync(adbPath,['-s',serial,'install','-r',path.resolve('release/Pulso-Android-1.5.0-debug.apk')],{encoding:'utf8',timeout:120000}).trim());
   adb('shell','pm','clear','app.pulso.habits');
   adb('shell','am','start','-n','app.pulso.habits/.MainActivity');
   await sleep(2500);
@@ -25,7 +33,8 @@ function openYouTube() { adb('shell','monkey','-p','com.google.android.youtube',
   for (let attempt=0;attempt<15;attempt++) {
     const pid = adb('shell','pidof','app.pulso.habits'); assert.match(pid,/^\d+$/);
     adb('forward','tcp:9223','localabstract:webview_devtools_remote_'+pid);
-    try { browser = await chromium.connectOverCDP('http://127.0.0.1:9223',{timeout:3000}); break; }
+    // Android WebView does not implement browser download/context management.
+    try { browser = await chromium.connectOverCDP('http://127.0.0.1:9223',{timeout:3000,noDefaults:true}); attachedBrowser=browser; break; }
     catch(error) { if(attempt===14) throw error; await sleep(1000); }
   }
   const page = browser.contexts()[0].pages()[0]; await page.waitForSelector('h1');
@@ -66,8 +75,16 @@ function openYouTube() { adb('shell','monkey','-p','com.google.android.youtube',
     const line = output.split(/\r?\n/).find(line=>line.trim().startsWith('{'));
     assert.ok(line,'No native service diagnostics: '+output); return JSON.parse(line.trim());
   };
-  let ui = await diagnostics(); screenshot('android-blocker.png');
+  let ui = diagnostics();
+  for(let attempt=0;!ui.overlay && attempt<12;attempt++){await sleep(750);ui=diagnostics();}
+  screenshot('android-blocker.png');
   assert.equal(ui.overlay,true,JSON.stringify(ui)); assert.equal(ui.blocked,'com.google.android.youtube');
+  const phraseIndex = ()=>{
+    const xml=adb('shell','run-as','app.pulso.habits','cat','shared_prefs/pulso-phrases-v1.xml');
+    const match=xml.match(/name="screen:directo:last" value="(\d+)"/);
+    assert.ok(match,'Native phrase rotation was not persisted'); return Number(match[1]);
+  };
+  const firstPhrase=phraseIndex();
   screenshot('android-blocker.png');
   tap(ui.closeBounds); await sleep(1500);
   const afterClose = await diagnostics(); screenshot('android-after-close.png');
@@ -75,6 +92,7 @@ function openYouTube() { adb('shell','monkey','-p','com.google.android.youtube',
   await sleep(3000);
   assert.equal(diagnostics().overlay,false,'Closing must stay closed after delayed background window events');
   openYouTube(); await sleep(1500); ui = await diagnostics();
+  assert.notEqual(phraseIndex(),firstPhrase,'Reopening must select a different local phrase');
   tap(ui.enterBounds); await sleep(500);
   ui = await diagnostics(); assert.match(ui.enterText,/Espera un momento/);
   assert.equal(ui.enterEnabled,false,'Access must remain disabled while waiting');
@@ -122,4 +140,11 @@ function openYouTube() { adb('shell','monkey','-p','com.google.android.youtube',
   assert.ok(!runtime.includes('FATAL EXCEPTION'),'Android crashed: '+runtime);
   await browser.close();
   console.log('PASS: native minute completed; installed-app discovery, extra app selected and blocked, unselected app allowed, custom duration stored, no Android crashes.');
-})().catch(error=>{console.error(error);process.exit(1);});
+})().catch(error=>{console.error(error);process.exitCode=1;}).finally(async()=>{
+  if(attachedBrowser)await attachedBrowser.close().catch(()=>{});
+  if(previousScreenTimeout !== undefined) {
+    if(previousScreenTimeout==='null')adb('shell','settings','delete','system','screen_off_timeout');
+    else adb('shell','settings','put','system','screen_off_timeout',previousScreenTimeout);
+    adb('shell','am','force-stop','app.pulso.habits');
+  }
+});

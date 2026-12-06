@@ -8,7 +8,16 @@
 
 Pulso es un proyecto personal que ayuda a convertir los objetivos diarios en acciones pequeñas y a reducir el uso automático de aplicaciones. Combina seguimiento de hábitos, sesiones de enfoque y una pausa de 60 segundos antes de entrar en las apps que el usuario quiere limitar.
 
-Android dispone de una compilación de distribución **1.4.1**; Windows permanece en **1.3**. La interfaz es compartida entre plataformas; el bloqueo y la medición automática del uso se integran de forma nativa en Android.
+Android y Windows disponen de compilaciones **1.5.0**. La interfaz es compartida entre plataformas; el bloqueo y la medición automática del uso se integran de forma nativa en Android.
+
+## Novedades de 1.5
+
+- Interfaz renovada con ayuda de [unslop-anything](https://github.com/erkamyaman/unslop-anything): hábitos más cerca del inicio, cifras legibles, controles táctiles mayores, formularios en paneles inferiores en móvil y tema oscuro según el sistema.
+- **276 frases locales**: 240 repartidas entre pantalla, tabaco, alcohol, otros hábitos que dejar y hábitos que construir, con tres tonos; otras 36 acompañan los logros diarios y se combinan con el objetivo y el motivo personal.
+- Rotación aleatoria sin repetición hasta agotar cada grupo. Tampoco se repite la última al empezar otro ciclo. El historial se guarda localmente; la pausa nativa Android conserva su propia rotación. Las vistas previas de tono y las frases guardadas son deliberadamente estables.
+- Pausa de 60 segundos con una frase fija durante la cuenta atrás; no cambia el funcionamiento de hábitos, rachas, sesiones, permisos ni estadísticas.
+
+La colección funciona sin conexión y se identifica como «Sin IA». No hay nuevas dependencias, fuentes externas ni animaciones decorativas permanentes. Las comprobaciones y los límites de las versiones empaquetadas están en [VALIDACION.md](VALIDACION.md).
 
 ## Instalación en Samsung S24 y permisos
 
@@ -30,7 +39,7 @@ La web utiliza almacenamiento local y caché de recursos para funcionar sin cone
 
 ### Panel principal
 
-Hábitos del día, reparto del tiempo social frente al total del móvil y minutos de enfoque acumulados. La captura usa datos de prueba: 2 horas sociales de 4 horas totales y 35 minutos en sesiones.
+Hábitos del día y tiempo social. La captura usa datos de demostración: 2 horas sociales y una racha de 6 días; no contiene registros personales.
 
 ![Panel principal de Pulso](docs/screenshots/dashboard.png)
 
@@ -48,7 +57,9 @@ Al crear un objetivo puedes incorporar un hábito positivo o dejar cualquier mal
 
 Sesiones de 25, 50 o 90 minutos, duración personalizada y selección de aplicaciones.
 
-![Pantalla de enfoque con duración personalizada](docs/screenshots/focus.png)
+![Pantalla de enfoque y opciones de duración](docs/screenshots/focus.png)
+
+<img src="docs/screenshots/focus-dark.png" alt="Enfoque en modo oscuro, con datos de demostración" width="290" />
 
 ### Selección y pausa consciente
 
@@ -93,7 +104,7 @@ En Android, Pulso detecta la aplicación abierta y muestra la pausa sobre ella. 
 
 - **Interfaz:** HTML, CSS y JavaScript, sin framework de interfaz ni proceso de compilación web.
 - **Windows:** Electron, renderer aislado y comunicación con el proceso principal mediante un puente limitado.
-- **Android:** Java, WebView, `AccessibilityService`, `UsageStatsManager` y `PackageManager`.
+- **Android:** Java, WebView, servicio foreground de sesiones, superposición, `UsageStatsManager` y `PackageManager`. No usa servicio de Accesibilidad.
 - **IA:** API Responses de OpenAI, con llamadas desde la capa nativa de cada plataforma.
 - **Persistencia:** almacenamiento local y copias JSON; clave cifrada mediante Android Keystore o Electron `safeStorage`.
 - **Pruebas:** `node:test`, Playwright y comprobaciones sobre un emulador Android.
@@ -144,7 +155,7 @@ npm run build:windows
 
 En Windows, abre **`Probar-Android.cmd`** con doble clic. Inicia un teléfono Android virtual independiente (`Pulso_Demo`), instala el APK generado y abre Pulso en una ventana. Es la app móvil real, no la simulación de Windows.
 
-Requiere Android Studio con Android Emulator, Platform Tools y una imagen Android x86_64 instalada. El APK debe estar en `release/Pulso-Android-1.4.1-debug.apk`; se genera con `npm run build:android`. La primera apertura puede tardar unos minutos y el teléfono virtual ocupa varios GB.
+Requiere Android Studio con Android Emulator, Platform Tools y una imagen Android x86_64 instalada. El APK debe estar en `release/Pulso-Android-1.5.0-debug.apk`; se genera con `npm run build:android`. La primera apertura puede tardar unos minutos y el teléfono virtual ocupa varios GB.
 
 Los datos del teléfono se guardan en `.local/android-demo/`, fuera de Git. Cerrar y volver a abrir conserva los hábitos. Si ya está abierto, el acceso reutiliza ese teléfono. Solo instala en `emulator-5562` tras comprobar que es `Pulso_Demo`; no utiliza teléfonos físicos ni el emulador temporal de las pruebas.
 
@@ -181,6 +192,8 @@ Las sesiones registran inicio, final previsto y cancelación. Solo suman el tiem
 
 La app funciona sin clave de IA gracias a una colección de frases locales, identificadas como **«Sin IA»**. Para generar frases nuevas, el usuario conecta su propia clave en Ajustes. La API puede tener un coste.
 
+La colección editable está en `web/phrases.json`. Tras modificarla, ejecuta `node scripts/phrase-library.cjs` para actualizar `web/phrases.js`, usado por la interfaz y las pruebas. Android lee el mismo JSON en su pausa nativa. `npm test` comprueba que las dos copias coincidan, que las frases sean únicas y que los ciclos sobrevivan a una recarga. El historial de frases no forma parte de las copias de hábitos y se reinicia al borrar datos.
+
 Con la IA conectada, se genera una frase automáticamente al completar un objetivo diario, además de las solicitudes manuales. Se envían el objetivo, su motivo, la racha, el tipo de cambio y el tono; la petición de celebración indica que el objetivo ya se ha cumplido. Sin clave o si falla la generación, la celebración usa una frase local personalizada y lo indica. Los datos de uso y las copias de seguridad permanecen en el dispositivo. La clave no forma parte del código ni de las copias exportadas.
 
 ## Pruebas y estado del proyecto
@@ -189,7 +202,7 @@ Con la IA conectada, se genera una frase automáticamente al completar un objeti
 npm test
 ```
 
-Las quince pruebas de lógica cubren rachas, fechas, validación del tiempo personalizado, persistencia, migración de datos y tratamiento de respuestas y errores de IA.
+Las 19 pruebas de lógica cubren rachas, fechas, duración personalizada, persistencia, migración, respuestas y errores de IA, y la colección y rotación de frases.
 
 Con Chrome instalado y las dependencias preparadas:
 
@@ -198,9 +211,10 @@ node tests/ui.cjs
 node tests/focus.cjs
 node tests/habits.cjs
 node tests/insights.cjs
+node tests/design.cjs
 ```
 
-Android 1.3 se ha comprobado en un emulador: uso total y social medido, gráfico, hábitos, celebración, pausa de un minuto y bloqueo de YouTube y Reloj. La vista Windows del navegador también se ha abierto y probado. El EXE 1.3 se genera sin firma comercial; no se afirma que resuelva el bloqueo de Windows. La prueba empaquetada de Windows superada corresponde a 1.1. El detalle está en [VALIDACION.md](VALIDACION.md).
+Las pruebas nativas Android se ejecutan exclusivamente en el emulador temporal `emulator-5560`, nunca en un teléfono personal. La interfaz compartida está comprobada en Chrome. El EXE 1.5 se ha generado sin firma comercial y sus recursos coinciden con el código, pero `tests/desktop.cjs` no logró iniciar el proceso en este equipo: no se afirma que esté validado ni que resuelva el bloqueo de Windows. El detalle está en [VALIDACION.md](VALIDACION.md).
 
 **Límites actuales:** el bloqueo es voluntario, no un control parental; Windows simula la pausa; no hay sincronización entre dispositivos ni recordatorios; el comportamiento de servicios en segundo plano puede variar por fabricante. La integración de IA se ha probado con respuestas simuladas, sin realizar peticiones de pago con una clave real. Los APK son de prueba y la app no está publicada en tiendas.
 

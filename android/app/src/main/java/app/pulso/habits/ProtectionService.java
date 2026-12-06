@@ -26,6 +26,7 @@ public class ProtectionService extends android.app.Service {
     private Button enter;
     private Button closeButton;
     private ProgressBar progress;
+    private final PhraseLibrary phrases = new PhraseLibrary();
     private String foreground = "", blocked = "";
     private long deadline = 0;
     private int queries = 0;
@@ -39,7 +40,7 @@ public class ProtectionService extends android.app.Service {
         } catch (Exception ignored) {} return data.toString();
     }
     private JSONArray bounds(View view) { int[] xy = new int[2]; view.getLocationOnScreen(xy); return new JSONArray().put(xy[0]).put(xy[1]).put(xy[0]+view.getWidth()).put(xy[1]+view.getHeight()); }
-    private static final int BLUE = 0xff1765f5, INK = 0xff17212f, MUTED = 0xff7d8b9f;
+    private int BLUE = 0xff1259df, INK = 0xff14213b, MUTED = 0xff52617a;
     private final java.util.concurrent.ExecutorService reader = java.util.concurrent.Executors.newSingleThreadExecutor();
     private boolean reading;
     private int generation;
@@ -105,16 +106,21 @@ public class ProtectionService extends android.app.Service {
     private void showOverlay(String pkg) {
         if (overlay != null || windows == null) return;
         blocked = pkg; deadline = 0;
+        boolean dark = (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        BLUE = dark ? 0xff8db4ff : 0xff1259df;
+        INK = dark ? 0xfff0f4ff : 0xff14213b;
+        MUTED = dark ? 0xffb0bfd8 : 0xff52617a;
+        int background = dark ? 0xff111a2b : Color.WHITE;
         String name = selectableApps.getOrDefault(pkg,pkg);
-        LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setGravity(Gravity.CENTER); root.setPadding(dp(30),dp(38),dp(30),dp(30)); root.setBackgroundColor(Color.WHITE);
-        ScrollView scroll = new ScrollView(this); scroll.setFillViewport(true); scroll.addView(root,new ScrollView.LayoutParams(-1,-1)); scroll.setBackgroundColor(Color.WHITE);
-        TextView brand = text("pulso",24,BLUE,true); root.addView(brand,params(0,24));
-        TextView label = text("ANTES DE ABRIR "+name.toUpperCase(java.util.Locale.ROOT),11,MUTED,true); label.setLetterSpacing(.12f); root.addView(label,params(0,18));
+        LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setGravity(Gravity.CENTER); root.setPadding(dp(30),dp(38),dp(30),dp(30)); root.setBackgroundColor(background);
+        ScrollView scroll = new ScrollView(this); scroll.setFillViewport(true); scroll.addView(root,new ScrollView.LayoutParams(-1,-1)); scroll.setBackgroundColor(background);
+        TextView brand = text("pulso",28,BLUE,true); root.addView(brand,params(0,24));
+        TextView label = text("ANTES DE ABRIR "+name.toUpperCase(java.util.Locale.ROOT),13,MUTED,true); label.setLetterSpacing(0); root.addView(label,params(0,18));
         root.addView(text("¿Esto te acerca\na lo que quieres?",32,INK,true),params(0,20));
         String tone = config().optString("tone","directo");
-        String phrase = "duro".equals(tone) ? "¿Quieres seguir perdiendo tu vida en el scroll o ir a por tus sueños? Cierra esto. Empieza ahora." : "amable".equals(tone) ? "Tu atención merece un lugar mejor. Regálate un minuto antes de decidir." : "Tu vida no está en el siguiente vídeo. Está en lo que haces al cerrar la pantalla.";
-        root.addView(text(phrase,17,MUTED,false),params(0,18));
-        countdown = text("01:00",58,BLUE,true); countdown.setVisibility(View.GONE); root.addView(countdown,params(6,5));
+        String phrase = phrases.next(this,tone);
+        root.addView(text(phrase,19,INK,false),params(0,18));
+        countdown = text("01:00",64,BLUE,true); countdown.setVisibility(View.GONE); root.addView(countdown,params(6,5));
         progress = new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal); progress.setMax(60); progress.setProgressTintList(android.content.res.ColorStateList.valueOf(BLUE)); progress.setVisibility(View.GONE); LinearLayout.LayoutParams progressParams = new LinearLayout.LayoutParams(-1,dp(5)); progressParams.setMargins(dp(30),dp(10),dp(30),dp(16)); root.addView(progress,progressParams);
         subtitle = text("Una pausa. Una decisión más consciente.",12,MUTED,false); root.addView(subtitle,params(0,24));
         Button close = makeButton("Cerrar y volver a lo mío",true); closeButton = close; root.addView(close,buttonParams());
@@ -144,8 +150,8 @@ public class ProtectionService extends android.app.Service {
     private int dp(float value) { return (int)(value*getResources().getDisplayMetrics().density+.5f); }
     private TextView text(String value,int size,int color,boolean bold) { TextView t = new TextView(this); t.setText(value); t.setTextSize(size); t.setTextColor(color); t.setGravity(Gravity.CENTER); t.setLineSpacing(dp(3),1f); t.setFontFeatureSettings("tnum"); if (bold) t.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL)); return t; }
     private LinearLayout.LayoutParams params(int top,int bottom) { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1,-2); p.setMargins(0,dp(top),0,dp(bottom)); return p; }
-    private LinearLayout.LayoutParams buttonParams() { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1,dp(53)); p.setMargins(0,dp(5),0,dp(5)); return p; }
-    private Button makeButton(String title,boolean primary) { Button b = new Button(this); b.setText(title); b.setAllCaps(false); b.setTextSize(14); b.setTextColor(primary ? Color.WHITE : INK); GradientDrawable bg = new GradientDrawable(); bg.setColor(primary ? BLUE : 0xfff1f5fb); bg.setCornerRadius(dp(13)); b.setBackground(bg); b.setElevation(0); return b; }
+    private LinearLayout.LayoutParams buttonParams() { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1,-2); p.setMargins(0,dp(5),0,dp(5)); return p; }
+    private Button makeButton(String title,boolean primary) { Button b = new Button(this); b.setText(title); b.setAllCaps(false); b.setTextSize(16); b.setTextColor(primary ? Color.WHITE : 0xff14213b); GradientDrawable bg = new GradientDrawable(); bg.setColor(primary ? 0xff1259df : 0xffeaf1ff); bg.setCornerRadius(dp(10)); b.setBackground(bg); b.setElevation(0); b.setMinHeight(dp(56)); b.setPadding(dp(16),dp(14),dp(16),dp(14)); return b; }
     @Override protected void dump(java.io.FileDescriptor fd, java.io.PrintWriter writer, String[] args) {
         if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) writer.println(diagnostics());
     }

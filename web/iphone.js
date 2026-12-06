@@ -12,7 +12,7 @@ if (!window.Android && !window.desktop) {
     const values=amounts(), sum=Object.values(values).reduce((a,b)=>a+b,0);
     const card=document.createElement('section');card.className='card panel';card.id='manual-card';card.style.marginBottom='24px';
     card.innerHTML=`<div class="panel-title"><h2>Tu pantalla, a mano</h2><span class="tag">Hoy · manual</span></div><strong class="streak-big">${C.minutesLabel(sum)}</strong><p>No se mide automáticamente. Añade minutos o copia los totales de Tiempo de uso.</p><div class="settings-actions">${Object.entries(categories).map(([id,label])=>`<button class="button soft" data-manual="${id}">${label} · ${C.minutesLabel(values[id])} +</button>`).join('')}</div><div class="settings-actions"><button class="button" data-manual="all">Corregir totales</button><a class="button" href="iphone.html">Configurar iPhone</a><a class="button" href="pause.html?app=instagram">Probar pausa</a></div>`;
-    document.querySelector('.hero').after(card);
+    document.querySelector('.insights-grid').after(card);
     const note=document.querySelector('.social-overview .section-note');if(note)note.textContent='Social suma Instagram, TikTok, YouTube y Otras redes. El resto corresponde a tus otras categorías manuales.';
   }
   function editTime(id) {

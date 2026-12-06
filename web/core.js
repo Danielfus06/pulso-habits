@@ -1,8 +1,8 @@
 (function (root, factory) {
-  const api = factory();
+  const api = factory(typeof module === 'object' ? require('./phrases.js') : root.PulsoPhrases);
   if (typeof module === 'object') module.exports = api;
   else root.PulsoCore = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (phrases) {
   const day = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   const shiftDay = (key, delta) => { const d = new Date(`${key}T12:00:00`); d.setDate(d.getDate() + delta); return day(d); };
   function streak(logs, today = day()) {
@@ -53,19 +53,37 @@
     const items = (value, fallback) => Array.isArray(value) ? value.filter(x => x && typeof x.name === 'string' && typeof x.id === 'string').slice(0, 100).map(x => ({ ...x, name: x.name.slice(0, 80), why: String(x.why || '').slice(0, 300), logs: validLogs(x.logs) })) : fallback;
     return { ...d, ...input, name: String(input.name || '').slice(0, 40), tone: ['amable','directo','duro'].includes(input.tone) ? input.tone : 'directo', goal: Math.min(720, Math.max(15, Number(input.goal) || 240)), habits: items(input.habits, d.habits), routines: items(input.routines, d.routines), apps: { ...d.apps, ...input.apps }, usage: input.usage && typeof input.usage === 'object' ? input.usage : {}, pauses: Array.isArray(input.pauses) ? input.pauses.slice(-5000) : [], favorites: Array.isArray(input.favorites) ? input.favorites.filter(x => typeof x === 'string').slice(0, 50) : [], focusUntil: Number(input.focusUntil) || 0 };
   }
-  const phrases = {
-    screen: {
-      amable: ['Tu atención merece un lugar mejor. Regálate un minuto antes de decidir.', 'No tienes que aprovechar cada minuto. También puedes simplemente vivirlo.'],
-      directo: ['Tu vida no está en el siguiente vídeo. Está en lo que haces al cerrar la pantalla.', 'El algoritmo tiene un plan para tu tiempo. ¿Y tú?', 'No necesitas otro vídeo. Necesitas empezar eso que llevas días posponiendo.'],
-      duro: ['¿Quieres seguir perdiendo tu vida en el scroll o ir a por tus sueños? Cierra esto. Empieza ahora.', 'El siguiente vídeo no va a cambiar tu vida. Lo que estás evitando, sí. Levántate y hazlo.']
-    },
-    smoke: { amable: ['Este impulso pasará. Respira, bebe agua y vuelve a elegirte.'], directo: ['Un impulso no es una orden. Hoy decides tú, no el cigarrillo.'], duro: ['No le regales tu próxima decisión al tabaco. Aguanta este momento y recupera el control.'] },
-    alcohol: { amable: ['Puedes disfrutar este momento sin beber. Busca compañía que apoye tu decisión.'], directo: ['Recuerda por qué empezaste. Tu decisión de hoy cuenta.'], duro: ['No cambies lo que quieres construir por una decisión en automático. Elige con intención.'] },
-    build: { amable: ['Un paso pequeño sigue siendo un paso. Hoy también cuenta.'], directo: ['La persona que quieres ser se construye con lo que haces hoy.'], duro: ['Esperar a tener ganas también es una decisión. Haz el primer minuto, ahora.'] }
-  };
-  function localQuote(category, tone, index = Math.floor(Math.random() * 100)) { const list = (phrases[category] || phrases.build)[tone] || phrases.build.directo; return list[index % list.length]; }
+  // Shuffled cycles are independent per category and tone. Persist only phrase indices.
+  // Deterministic indexes (previews/tests) do not consume the rotation.
+  function createQuotePicker(storage, random = Math.random) {
+    let history = {};
+    try { history = JSON.parse(storage?.getItem('pulso-phrases-v1') || '{}'); } catch {}
+    if (!history || typeof history !== 'object' || Array.isArray(history)) history = {};
+    return function pick(key, list, index) {
+      if (Number.isFinite(index)) return list[((Math.floor(index) % list.length) + list.length) % list.length];
+      const saved = history[key];
+      let remaining = Array.isArray(saved?.remaining) ? [...new Set(saved.remaining.filter(n=>Number.isInteger(n) && n>=0 && n<list.length))] : [];
+      if (!remaining.length) {
+        remaining = list.map((_,i)=>i);
+        for (let i=remaining.length-1;i>0;i--) { const j=Math.floor(random()*(i+1)); [remaining[i],remaining[j]]=[remaining[j],remaining[i]]; }
+        if (remaining.length>1 && remaining[remaining.length-1]===saved?.last) [remaining[0],remaining[remaining.length-1]]=[remaining[remaining.length-1],remaining[0]];
+      }
+      const next = remaining.pop();
+      history[key] = {remaining,last:next};
+      try { storage?.setItem('pulso-phrases-v1',JSON.stringify(history)); } catch { /* Rotation still works in memory. */ }
+      return list[next];
+    };
+  }
+  let phraseStorage;
+  try { phraseStorage = globalThis.localStorage; } catch {}
+  const pickQuote = createQuotePicker(phraseStorage);
+  function localQuote(category, tone, index) {
+    const kind = ['screen','smoke','alcohol','quit','build'].includes(category) ? category : 'build';
+    const voice = ['amable','directo','duro'].includes(tone) ? tone : 'directo';
+    return pickQuote(kind+':'+voice,phrases[kind][voice],index);
+  }
   const habitKind = habit => habit.kind === 'quit' || ['quit','smoke','alcohol','screen'].includes(habit.category) ? 'quit' : 'build';
-  function completionQuote(habit, tone, index = Math.floor(Math.random() * 100)) {
+  function completionQuote(habit, tone, index) {
     const achievement = {
       smoke: 'Hoy has cumplido tu objetivo con el tabaco. Un día más eligiendo tu libertad.',
       alcohol: 'Hoy has cumplido tu compromiso con el alcohol. Tu decisión de cuidarte cuenta.',
@@ -73,14 +91,11 @@
     }[habit.category] || (habitKind(habit) === 'quit'
       ? `Hoy has cumplido «${habit.name}». Un paso más para dejar atrás lo que te limita.`
       : `Hoy has cumplido «${habit.name}». Así se construye la vida que quieres.`);
-    const endings = {
-      amable: ['No necesitas hacerlo perfecto para seguir avanzando.', 'Date crédito: este paso también merece celebrarse.', 'Hoy has hecho algo por ti. Mañana, paso a paso.', 'Tu constancia empieza en momentos como este.'],
-      directo: ['Hoy no se ha quedado en una intención. Lo has hecho.', 'No son solo ganas: hoy hay una acción que las respalda.', 'Recuerda este momento cuando dudes de tu próximo paso.', 'Cada día cuenta. Hoy has hecho que cuente a tu favor.'],
-      duro: ['Tus sueños no viven de promesas. Hoy les has dado hechos.', 'El tiempo no vuelve. Hoy has decidido no regalarlo.', 'Hoy has dejado de posponer tu vida. Que este paso sea el comienzo.', 'Que tu próximo paso hable tan claro como el de hoy.']
-    };
-    const list = endings[tone] || endings.directo;
-    return `${achievement} ${list[Math.abs(Math.floor(index)) % list.length]}${habit.why ? ` Tu motivo sigue ahí: ${habit.why}` : ''}`;
+    const voice = ['amable','directo','duro'].includes(tone) ? tone : 'directo';
+    const ending = pickQuote('completion:'+voice,phrases.completion[voice],index);
+    return `${achievement} ${ending}${habit.why ? ` Tu motivo sigue ahí: ${habit.why}` : ''}`;
   }
+
   function startFocus(state, minutes, now = Date.now()) {
     if (state.focusUntil > now || !Number.isInteger(minutes) || minutes < 1 || minutes > 1440) return false;
     const session = {id:`${now}-${Math.random().toString(36).slice(2)}`,startedAt:now,endsAt:now+minutes*60000,stoppedAt:null};
@@ -107,5 +122,5 @@
     const device = valid(record.deviceTotal) ? record.deviceTotal : null;
     return {social:device === null ? social : Math.min(social,device),device,other:device === null ? null : Math.max(0,device-social),percent:device > 0 ? Math.round(Math.min(social,device)/device*100) : 0};
   }
-  return { day, shiftDay, streak, bestStreak, minutesLabel, remainingSeconds, durationMinutes, countdown, defaults, normalize, localQuote, habitKind, completionQuote, startFocus, endFocus, focusMilliseconds, usageBreakdown };
+  return { day, shiftDay, streak, bestStreak, minutesLabel, remainingSeconds, durationMinutes, countdown, defaults, normalize, createQuotePicker, localQuote, habitKind, completionQuote, startFocus, endFocus, focusMilliseconds, usageBreakdown };
 });

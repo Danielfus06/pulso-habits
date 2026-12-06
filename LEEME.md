@@ -1,10 +1,15 @@
-# Pulso 1.3
+# Pulso 1.5
 
 **Tu tiempo. Tu vida. Tu decisión.**
 
 App de hábitos para Android, con una versión de prueba para Windows. Diseño claro, blanco y azul vivo, sin cuentas ni anuncios.
 
 ## Novedades de esta versión
+
+- **Nueva interfaz:** inicio con los hábitos antes de los resúmenes de uso, letras y controles más legibles, ventanas de edición adaptadas al móvil y modo oscuro automático según el sistema.
+- **276 frases locales:** tres tonos y grupos para cada tipo de objetivo. Cada grupo rota sin repetir hasta agotarse y recuerda las frases vistas. Las celebraciones mantienen tu objetivo y motivo; la pausa nativa Android también cambia de frase entre aperturas.
+- **Actualización Android:** instala `release/Pulso-Android-1.5.0-release.apk` encima de la versión anterior, sin desinstalar. Conserva una copia desde Ajustes antes de actualizar. La firma de distribución es la misma y no se añaden permisos.
+- **Prueba Windows:** `release/Pulso-Prueba-Windows-1.5.0.exe`. El ejecutable sigue sin firma comercial; si tu Windows no lo abre, utiliza `Probar-Windows.cmd` para probar la interfaz en el navegador.
 
 - **Gráfico circular:** en Hoy puedes ver qué parte del total de pantalla corresponde a apps sociales. En Android activa Ajustes → Permisos de Android → Tiempo de uso. Se consulta el propio dispositivo; si usas el emulador, son sus horas, no las de tu teléfono físico.
 - **Tiempo en enfoque:** suma lo que va transcurriendo de todas las sesiones del día. Una sesión de 25 minutos terminada a los 10 suma 10. Si cruza medianoche, cada día recibe su parte. Cerrar Pulso conserva la sesión hasta su final previsto. Es tiempo dedicado a las sesiones, no una garantía de tiempo de redes evitado.

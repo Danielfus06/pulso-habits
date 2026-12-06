@@ -62,7 +62,7 @@ const appUrl = pathToFileURL(path.resolve('web/index.html')).href;
   await page.getByLabel('¿Cómo quieres que te hable Pulso?').selectOption('duro');
   await page.getByRole('button',{name:'Guardar preferencias'}).click();
   await page.reload();
-  assert.match(await page.locator('h1').innerText(),/Dani/);
+  assert.match(await page.locator('.subtitle').innerText(),/Dani/);
   for (const view of ['home','habits','focus','progress','settings']) {
     await page.locator(`#sidebar button[data-view="${view}"]`).click();
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`desktop overflow ${view}`);

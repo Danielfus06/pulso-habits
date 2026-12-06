@@ -24,7 +24,8 @@ public class MainActivity extends Activity {
         super.onCreate(saved);
         WebView.setWebContentsDebuggingEnabled((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0);
         web = new WebView(this); setContentView(web);
-        web.setBackgroundColor(0xfff7f8fa);
+        boolean dark = (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        web.setBackgroundColor(dark ? 0xff111a2b : 0xffffffff);
         WebSettings config = web.getSettings(); config.setJavaScriptEnabled(true); config.setDomStorageEnabled(true);
         config.setAllowFileAccess(false); config.setAllowContentAccess(true); config.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         web.addJavascriptInterface(new Bridge(), "Android");
