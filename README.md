@@ -8,9 +8,20 @@
 
 Pulso es un proyecto personal que ayuda a convertir los objetivos diarios en acciones pequeñas y a reducir el uso automático de aplicaciones. Combina seguimiento de hábitos, sesiones de enfoque y una pausa de 60 segundos antes de entrar en las apps que el usuario quiere limitar.
 
-Android y Windows disponen de compilaciones **1.5.0**. La interfaz es compartida entre plataformas; el bloqueo y la medición automática del uso se integran de forma nativa en Android.
+Android y Windows disponen de compilaciones **1.6.0**. La interfaz es compartida entre plataformas; el bloqueo y la medición automática del uso se integran de forma nativa en Android.
 
-## Novedades de 1.5
+## Novedades de 1.6
+
+- **Necesito una pausa:** acceso permanente en la cabecera. Elige un hábito, recuerda tu motivo y prepara una alternativa. La pausa voluntaria dura 60 segundos y se conserva al recargar; completarla no marca automáticamente un hábito ni sustituye la pausa de bloqueo de Android.
+- **Mi semana**, dentro de Progreso: últimos 7 días frente a los 7 anteriores, hábitos cumplidos, días activos y tiempo de enfoque. El uso social solo se compara cuando ambos periodos tienen datos completos; los días sin registro no se presentan como cero.
+- **Tiempo recuperado**, dentro de Progreso: elige un destino y confirma qué hiciste con tus minutos de enfoque de hoy. Solo puedes asignar tiempo ya transcurrido, sin duplicarlo, y deshacer registros. La dedicación es manual, no una medida del uso de móvil evitado. «Actualizar minutos» refresca el saldo si sigue activa una sesión.
+- **Mis retos**, dentro de Mis hábitos: compromisos de 7, 14 o 30 días con un motivo propio. Se marca o desmarca hoy; los días fallidos no borran el progreso. Editar conserva duración e historial; eliminar requiere confirmación.
+- **Menos trabajo en la interfaz:** un refresco por segundo durante cuentas activas, ninguno con la página oculta y una comprobación por minuto en reposo. Al volver se usa el reloj real. El acceso a estadísticas Android se reutiliza durante 15 segundos y el catálogo durante un minuto; al abrir el selector se actualiza. No se añaden permisos, dependencias ni servicios permanentes.
+- Corregido el tratamiento de `DEVICE_STARTUP`: ya no se interpreta como apagado, que podía dejar a cero el uso social tras un arranque frío. La precisión sigue dependiendo de los eventos que entregue Android.
+
+Los nuevos datos se guardan en la copia JSON existente. No hay registro de desencadenantes. El sondeo nativo de protección conserva su frecuencia de 750 ms durante sesiones activas y sigue suspendiendo las consultas con la pantalla apagada. No se ha medido el ahorro energético ni la temperatura en un Samsung físico.
+
+## Diseño y frases incorporados en 1.5
 
 - Interfaz renovada con ayuda de [unslop-anything](https://github.com/erkamyaman/unslop-anything): hábitos más cerca del inicio, cifras legibles, controles táctiles mayores, formularios en paneles inferiores en móvil y tema oscuro según el sistema.
 - **276 frases locales**: 240 repartidas entre pantalla, tabaco, alcohol, otros hábitos que dejar y hábitos que construir, con tres tonos; otras 36 acompañan los logros diarios y se combinan con el objetivo y el motivo personal.
@@ -34,6 +45,15 @@ Incluye hábitos, rachas, sesiones, frases locales, registro manual por categor�
 La guía indica cómo crear automatizaciones «al abrir una app» y un atajo de entrada con autorización temporal de cinco minutos para evitar bucles. Deben configurarse en el iPhone; no se han instalado remotamente ni probado en un dispositivo iOS físico. Safari y la web instalada pueden tener almacenamiento separado. No hay lectura automática de Tiempo de uso, bloqueo del sistema ni IA conectada en la web. Exporta copias de tus datos desde Ajustes.
 
 La web utiliza almacenamiento local y caché de recursos para funcionar sin conexión tras la primera carga. GitHub Pages publica solo `web/`; no recibe los hábitos ni las claves privadas. `node tests/iphone.cjs` comprueba registro, pausa y caché con el servidor local de `npm run dev` activo.
+
+## Nuevas herramientas de apoyo
+
+Pausa voluntaria y reto personal en 1.6. Capturas revisadas con datos de demostración, sin registros personales.
+
+<p align="center">
+  <img src="docs/screenshots/support.png" alt="Pausa de ayuda con motivo personal, alternativa y contador de 60 segundos" width="290" />
+  <img src="docs/screenshots/challenges.png" alt="Reto personal de catorce días que conserva los días cumplidos" width="290" />
+</p>
 
 ## Un vistazo a la app
 
@@ -155,7 +175,7 @@ npm run build:windows
 
 En Windows, abre **`Probar-Android.cmd`** con doble clic. Inicia un teléfono Android virtual independiente (`Pulso_Demo`), instala el APK generado y abre Pulso en una ventana. Es la app móvil real, no la simulación de Windows.
 
-Requiere Android Studio con Android Emulator, Platform Tools y una imagen Android x86_64 instalada. El APK debe estar en `release/Pulso-Android-1.5.0-debug.apk`; se genera con `npm run build:android`. La primera apertura puede tardar unos minutos y el teléfono virtual ocupa varios GB.
+Requiere Android Studio con Android Emulator, Platform Tools y una imagen Android x86_64 instalada. El APK debe estar en `release/Pulso-Android-1.6.0-debug.apk`; se genera con `npm run build:android`. La primera apertura puede tardar unos minutos y el teléfono virtual ocupa varios GB.
 
 Los datos del teléfono se guardan en `.local/android-demo/`, fuera de Git. Cerrar y volver a abrir conserva los hábitos. Si ya está abierto, el acceso reutiliza ese teléfono. Solo instala en `emulator-5562` tras comprobar que es `Pulso_Demo`; no utiliza teléfonos físicos ni el emulador temporal de las pruebas.
 
@@ -202,7 +222,7 @@ Con la IA conectada, se genera una frase automáticamente al completar un objeti
 npm test
 ```
 
-Las 19 pruebas de lógica cubren rachas, fechas, duración personalizada, persistencia, migración, respuestas y errores de IA, y la colección y rotación de frases.
+Las 23 pruebas de lógica cubren rachas, fechas, duración personalizada, persistencia, migración, respuestas y errores de IA, la colección y rotación de frases, retos, resúmenes y asignación del tiempo de enfoque.
 
 Con Chrome instalado y las dependencias preparadas:
 
@@ -212,9 +232,10 @@ node tests/focus.cjs
 node tests/habits.cjs
 node tests/insights.cjs
 node tests/design.cjs
+node tests/journey.cjs
 ```
 
-Las pruebas nativas Android se ejecutan exclusivamente en el emulador temporal `emulator-5560`, nunca en un teléfono personal. La interfaz compartida está comprobada en Chrome. El EXE 1.5 se ha generado sin firma comercial y sus recursos coinciden con el código, pero `tests/desktop.cjs` no logró iniciar el proceso en este equipo: no se afirma que esté validado ni que resuelva el bloqueo de Windows. El detalle está en [VALIDACION.md](VALIDACION.md).
+Las pruebas nativas Android se ejecutan exclusivamente en el emulador temporal `emulator-5560`, nunca en un teléfono personal. La interfaz compartida está comprobada en Chrome. El EXE 1.6 se ha generado sin firma comercial y sus recursos coinciden con el código, pero `tests/desktop.cjs` no logró iniciar el proceso en este equipo: no se afirma que esté validado ni que resuelva el bloqueo de Windows. El detalle está en [VALIDACION.md](VALIDACION.md).
 
 **Límites actuales:** el bloqueo es voluntario, no un control parental; Windows simula la pausa; no hay sincronización entre dispositivos ni recordatorios; el comportamiento de servicios en segundo plano puede variar por fabricante. La integración de IA se ha probado con respuestas simuladas, sin realizar peticiones de pago con una clave real. Los APK son de prueba y la app no está publicada en tiendas.
 

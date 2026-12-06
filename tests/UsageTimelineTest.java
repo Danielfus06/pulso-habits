@@ -15,6 +15,12 @@ public class UsageTimelineTest {
         UsageTimeline shutdown = new UsageTimeline(0,10000);
         shutdown.resume("social",1000); shutdown.shutdown(3000); shutdown.finish();
         eq(shutdown.deviceMillis,2000); eq(shutdown.apps.get("social"),2000);
-        System.out.println("PASS: foreground transitions, total screen time, lock/screen-off, midnight and shutdown.");
+        UsageTimeline startup = new UsageTimeline(0,10000);
+        startup.screen(true,500); startup.startup(1000); startup.resume("social",2000); startup.pause("social",4000); startup.screen(false,5000); startup.finish();
+        eq(startup.apps.get("social"),2000); eq(startup.deviceMillis,3500);
+        UsageTimeline reboot = new UsageTimeline(0,10000);
+        reboot.resume("social",1000); reboot.shutdown(2000); reboot.startup(5000); reboot.lock(true,5500); reboot.resume("social",6000); reboot.lock(false,7000); reboot.resume("social",7500); reboot.finish();
+        eq(reboot.apps.get("social"),3500); eq(reboot.deviceMillis,4000);
+        System.out.println("PASS: foreground, screen-off, midnight, shutdown, startup ordering and reboot while locked.");
     }
 }

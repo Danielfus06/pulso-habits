@@ -47,7 +47,8 @@ final class UsageReader {
                 else if (type == UsageEvents.Event.SCREEN_INTERACTIVE) timeline.screen(true,time);
                 else if (type == UsageEvents.Event.KEYGUARD_SHOWN) timeline.lock(true,time);
                 else if (type == UsageEvents.Event.KEYGUARD_HIDDEN) timeline.lock(false,time);
-                else if (type == UsageEvents.Event.DEVICE_SHUTDOWN || type == UsageEvents.Event.DEVICE_STARTUP) timeline.shutdown(time);
+                else if (type == UsageEvents.Event.DEVICE_SHUTDOWN) timeline.shutdown(time);
+                else if (type == UsageEvents.Event.DEVICE_STARTUP) timeline.startup(time);
             }
             timeline.finish();
             JSONObject daily = new JSONObject(), socialApps = new JSONObject(); long socialMillis=0;

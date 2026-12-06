@@ -1,4 +1,4 @@
-# Android 1.5: pausa sin Accesibilidad y permisos restringidos
+# Android 1.6: pausa sin Accesibilidad y permisos restringidos
 
 La versión 1.4 elimina el servicio de Accesibilidad del manifiesto. Usa PACKAGE_USAGE_STATS para consultar cambios recientes de app y SYSTEM_ALERT_WINDOW para mostrar una pausa. Un servicio foreground de tipo specialUse, declarado para sesiones voluntarias de enfoque, mantiene una notificación con acceso a Pulso. INTERNET se conserva para la IA opcional. No solicita SMS, contactos ni escucha de notificaciones.
 
@@ -17,9 +17,11 @@ Si confías en tu instalación, la [guía oficial de Google](https://support.goo
 
 Estos pasos también sirven con 1.4: no es imprescindible actualizar para intentarlos. La opción depende del dispositivo y sus políticas; si no aparece, se necesita conocer Android/One UI y comprobar la ficha de Pulso. No desinstales ni borres datos para resolverlo. No se ha comprobado la autorización final en el S24 físico.
 
+1.6 incorpora apoyo ante impulsos, resumen semanal, tiempo dedicado y retos sin nuevos permisos. También corrige el recuento después de un arranque frío y reduce las consultas repetidas al volver a Pulso; no se ha cuantificado el consumo en un teléfono físico.
+
 ## Uso
 
-Instala `release/Pulso-Android-1.5.0-release.apk` como actualización sin desinstalar. En Ajustes concede Tiempo de uso y Mostrar sobre otras apps. Selecciona las apps en Enfoque y empieza una sesión. La pausa de 60 segundos solo funciona durante sesiones activas. Al terminar o retirar permisos, el servicio se detiene. Si Android mata el proceso, no se reinicia automáticamente: abre Pulso y comprueba la sesión. No es un control parental ni un bloqueo imposible de eludir.
+Instala `release/Pulso-Android-1.6.0-release.apk` como actualización sin desinstalar. En Ajustes concede Tiempo de uso y Mostrar sobre otras apps. Selecciona las apps en Enfoque y empieza una sesión. La pausa de 60 segundos solo funciona durante sesiones activas. Al terminar o retirar permisos, el servicio se detiene. Si Android mata el proceso, no se reinicia automáticamente: abre Pulso y comprueba la sesión. No es un control parental ni un bloqueo imposible de eludir.
 
 1.5 renueva la presentación y la colección de frases; conserva estos permisos y la espera. La pausa nativa dispone de 16 frases por tono y recorre cada grupo antes de repetir. La selección se guarda en el teléfono y no necesita red ni trabajo continuo adicional.
 

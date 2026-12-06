@@ -55,15 +55,20 @@ function save() {
 function configure() {
   if (window.Android) Android.configure(JSON.stringify({ enabled: state.protection, apps: state.apps, tone: state.tone, focusUntil: state.focusUntil, quote: quote.text }));
 }
+let lastUsageRead=0, lastCatalogRead=0, refreshingNative=false;
 async function refreshNative() {
+  if(refreshingNative)return;
+  refreshingNative=true;
   try {
     if (window.desktop) nativeStatus = await desktop.status();
     if (window.Android) {
+      const hadPermission=nativeStatus.usagePermission;
       nativeStatus = JSON.parse(Android.status());
-      try { await loadCatalog(); } catch { /* The picker offers a retry if discovery is temporarily unavailable. */ }
-      if (nativeStatus.usagePermission) {
+      try { if(!catalogLoaded || Date.now()-lastCatalogRead>60000){await loadCatalog();lastCatalogRead=Date.now();} } catch { /* The picker offers a retry if discovery is temporarily unavailable. */ }
+      if (nativeStatus.usagePermission && (!hadPermission || Date.now()-lastUsageRead>=15000)) {
         const records = JSON.parse(Android.getUsage());
         for (const [day, totals] of Object.entries(records)) state.usage[day] = { ...totals, source: 'android' };
+        lastUsageRead=Date.now();
       }
       const pauses = JSON.parse(Android.getPauses());
       const ids = new Set(state.pauses.map(p => p.id));
@@ -71,6 +76,7 @@ async function refreshNative() {
       save();
     }
   } catch { toast('No se pudo actualizar la información del dispositivo.'); }
+  finally { refreshingNative=false; }
 }
 function toast(text) { $('#toast').textContent = text; $('#toast').classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => $('#toast').classList.remove('show'), 4500); }
 function total(date = C.day()) { return C.usageBreakdown(state.usage[date]).social; }
@@ -136,14 +142,15 @@ const button = (label, action, style = '', extra = '') => `<button class="button
 const sectionTitle = (title, subtitle, action = '') => `<div class="page-title"><div><h1>${title}</h1><p class="subtitle">${subtitle}</p></div>${action}</div>`;
 function renderNav() {
   const items = [['home','home','Hoy'],['habits','grid','Mis hábitos'],['focus','focus','Enfoque'],['progress','chart','Mi progreso']];
-  $('#sidebar').innerHTML = `<div class="brand"><img src="icon.svg" alt=""><span>pulso</span></div><nav class="nav-list" aria-label="Navegación principal">${items.map(([id,ic,label]) => `<button class="nav-button ${view === id ? 'active' : ''}" data-view="${id}" ${view === id ? 'aria-current="page"' : ''}>${icon(ic)}<span>${label}</span></button>`).join('')}</nav><div class="sidebar-bottom"><div class="side-note">${icon('leaf')}<strong>Un poco mejor. Cada día.</strong><p>Los grandes cambios empiezan con pequeñas decisiones.</p></div><button class="nav-button ${view === 'settings' ? 'active' : ''}" data-view="settings">${icon('settings')}<span>Ajustes</span></button><div class="side-footer">Pulso 1.5</div></div>`;
+  $('#sidebar').innerHTML = `<div class="brand"><img src="icon.svg" alt=""><span>pulso</span></div><nav class="nav-list" aria-label="Navegación principal">${items.map(([id,ic,label]) => `<button class="nav-button ${view === id ? 'active' : ''}" data-view="${id}" ${view === id ? 'aria-current="page"' : ''}>${icon(ic)}<span>${label}</span></button>`).join('')}</nav><div class="sidebar-bottom"><div class="side-note">${icon('leaf')}<strong>Un poco mejor. Cada día.</strong><p>Los grandes cambios empiezan con pequeñas decisiones.</p></div><button class="nav-button ${view === 'settings' ? 'active' : ''}" data-view="settings">${icon('settings')}<span>Ajustes</span></button><div class="side-footer">Pulso 1.6</div></div>`;
   $('#mobile-nav').innerHTML = [...items,['settings','settings','Ajustes']].map(([id,ic,label]) => `<button data-view="${id}" class="${view === id ? 'active' : ''}" ${view === id ? 'aria-current="page"' : ''}>${icon(ic)}${id === 'habits' ? 'Hábitos' : id === 'progress' ? 'Progreso' : label}</button>`).join('');
 }
 function render() {
   renderNav();
   const date = new Intl.DateTimeFormat('es', { weekday:'long', day:'numeric', month:'long' }).format(new Date());
-  $('#main').innerHTML = `<header class="main-header"><div class="mobile-brand"><img src="icon.svg" alt="">pulso</div><span class="date-label">${date}</span><div class="header-right"><span class="version-pill">${nativeStatus.platform === 'android' ? 'ANDROID · 1.5' : 'VERSIÓN DE PRUEBA'}</span><button class="avatar" data-view="settings" aria-label="Abrir ajustes">${e(state.name ? state.name.slice(0,2).toUpperCase() : 'TÚ')}</button></div></header>${({home:homeView, habits:habitsView, focus:focusView, progress:progressView, settings:settingsView}[view] || homeView)()}<div class="bottom-message">${icon('lock')}Tu progreso se guarda en este dispositivo.</div>`;
+  $('#main').innerHTML = `<header class="main-header"><div class="mobile-brand"><img src="icon.svg" alt="">pulso</div><span class="date-label">${date}</span><div class="header-right"><span class="version-pill">${nativeStatus.platform === 'android' ? 'ANDROID · 1.6' : 'VERSIÓN DE PRUEBA'}</span><button class="avatar" data-view="settings" aria-label="Abrir ajustes">${e(state.name ? state.name.slice(0,2).toUpperCase() : 'TÚ')}</button></div></header>${({home:homeView, habits:habitsView, focus:focusView, progress:progressView, settings:settingsView}[view] || homeView)()}<div class="bottom-message">${icon('lock')}Tu progreso se guarda en este dispositivo.</div>`;
   updateFocusClock();
+  schedulePulse();
 }
 function homeView() {
   const h = new Date().getHours();
@@ -201,8 +208,8 @@ function settingsView() {
   return `${sectionTitle('Ajustes.', 'Una herramienta que se adapta a ti, no al revés.')}<div class="settings-grid"><div class="stack"><form class="card settings-card" id="preferences-form"><h2>Tu espacio personal</h2><p>Lo que quieres cambiar empieza por lo que te importa.</p><div class="field"><label for="name">¿Cómo te llamas?</label><input id="name" name="name" value="${e(state.name)}" maxlength="40" placeholder="Tu nombre"></div><div class="field"><label for="goal">Límite diario de apps de scroll</label><select id="goal" name="goal">${[30,60,90,120,180,240,300,360,480,720].map(n=>`<option value="${n}" ${n === state.goal ? 'selected' : ''}>${C.minutesLabel(n)}</option>`).join('')}</select></div><div class="field"><label for="tone">¿Cómo quieres que te hable Pulso?</label><select id="tone" name="tone"><option value="amable" ${state.tone === 'amable' ? 'selected' : ''}>Amable · un poco de apoyo</option><option value="directo" ${state.tone === 'directo' ? 'selected' : ''}>Directo · las cosas claras</option><option value="duro" ${state.tone === 'duro' ? 'selected' : ''}>Duro · necesito un empujón</option></select></div><div class="tone-preview" id="tone-preview">${e(C.localQuote('screen',state.tone,0))}</div><div class="settings-actions"><button class="button primary" type="submit">Guardar preferencias</button></div></form><section class="card settings-card"><h2>Tus datos son tuyos</h2><p>Hábitos, rachas y rutinas se guardan en este dispositivo. Exporta una copia para llevarlos contigo. La clave de IA no se incluye.</p><div class="settings-actions">${button(icon('down')+' Exportar copia','export')}${button(icon('upload')+' Importar copia','import')}</div><input type="file" id="import-file" accept="application/json,.json" hidden></section></div><div class="stack"><form class="card settings-card" id="ai-form"><div class="panel-title"><h2>Palabras que van contigo</h2>${icon('spark')}</div><p>Conecta tu clave de OpenAI para crear frases nuevas sobre tus hábitos y tus motivos. Sin conexión puedes usar las frases incluidas de Pulso.</p><div class="field"><label for="api-key">Clave de OpenAI ${nativeStatus.hasKey ? '· conectada' : '· sin conectar'}</label><input id="api-key" type="password" name="key" autocomplete="off" placeholder="${nativeStatus.hasKey ? 'Guardada de forma segura' : 'sk-…'}" ${nativeStatus.platform === 'browser' ? 'disabled' : ''}><small>Se guarda cifrada en ${nativeStatus.platform === 'android' ? 'Android' : 'Windows'}. Al pedir una frase o completar un objetivo diario se envían el objetivo, su motivo, la racha, el tipo de cambio y el tono a OpenAI. Las celebraciones generan una frase automáticamente si conectas la IA. La API puede tener un coste.</small></div><div class="field"><label for="model">Modelo de IA</label><input id="model" name="model" value="${e(state.model)}" required maxlength="80"></div><div class="settings-actions"><button class="button primary" type="submit" ${nativeStatus.platform === 'browser' ? 'disabled' : ''}>${nativeStatus.hasKey ? 'Actualizar conexión' : 'Conectar IA'}</button>${nativeStatus.hasKey ? button('Desconectar','remove-key') : ''}</div><p class="section-note">${nativeStatus.platform === 'browser' ? 'La conexión segura de IA está disponible en el .exe y la app Android.' : 'La IA requiere tu propia clave. Pulso nunca presenta las frases incluidas como si fueran generadas.'}</p></form><section class="card settings-card"><h2>${nativeStatus.platform === 'android' ? 'Permisos de Android' : 'Acerca de esta prueba'}</h2>${nativeStatus.platform === 'android' ? `<p>Tú decides qué activar. Pulso consulta qué app está abierta para mostrar la pausa y cuánto tiempo usas las apps seleccionadas. No lee mensajes ni el contenido de tu pantalla.</p><div class="permission-row"><div><strong>Tiempo de uso</strong><span>${nativeStatus.usagePermission ? 'Acceso concedido' : 'Pendiente de activar'}</span></div>${button('Configurar','permissions','','data-permission="usage"')}</div><div class="permission-row"><div><strong>Pausa sobre otras apps</strong><span>${nativeStatus.accessibility ? 'Permisos concedidos' : 'Pendiente de activar'}</span></div>${button('Configurar','permissions','','data-permission="accessibility"')}</div><p class="section-note">La pausa solo funciona durante sesiones de enfoque. Requiere tiempo de uso y mostrar sobre otras apps; no Accesibilidad.</p>` : '<p>La versión de Windows permite gestionar hábitos y probar la pausa de 60 segundos. El bloqueo de apps y la medición automática funcionan en Android con sus permisos activados.</p><div class="callout">En Enfoque → Probar puedes ver exactamente cómo se siente la pausa antes de abrir Instagram o TikTok.</div>'}<div class="divider"></div><p class="section-note">Las rachas son registros personales, no un juicio. Si un día no sale como esperabas, mañana puedes volver a empezar.</p></section></div></div>`;
 }
 function navigate(next) { view = next; render(); window.scrollTo({top:0,behavior:'instant'}); }
-function openModal(html) { const modal = $('#modal'); modal.innerHTML = html; if (!modal.open) modal.showModal(); }
-function closeModal() { picker = null; $('#modal').close(); }
+function openModal(html) { const modal = $('#modal'); modal.innerHTML = html; if (!modal.open) modal.showModal(); schedulePulse(); }
+function closeModal() { picker = null; $('#modal').close(); schedulePulse(); }
 function modalHeader(title) { return `<div class="modal-top"><h2>${title}</h2><button class="round-button" data-action="close-modal" aria-label="Cerrar">${icon('close')}</button></div>`; }
 const habitTypes = {
   build: [['build','Aprendizaje y desarrollo'],['movement','Movimiento y salud'],['calm','Bienestar y calma'],['positive','Otro hábito positivo']],
@@ -376,13 +383,22 @@ document.addEventListener('change',async event=>{
 document.addEventListener('input',event=>{ if (event.target.id === 'app-search') renderPicker(); });
 function exportData() { const data = JSON.stringify(state,null,2); if (window.Android) { Android.exportData(data); return; } const url = URL.createObjectURL(new Blob([data],{type:'application/json'})); const a = document.createElement('a'); a.href = url; a.download = `Pulso-copia-${C.day()}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(url),5000); toast('Tu copia se está guardando.'); }
 $('#modal').addEventListener('cancel',event=>{ picker = null; if (gate) { event.preventDefault(); exitGate(); } });
-setInterval(()=>{
+let pulseTimer;
+function pulse(){
   if (C.day() !== displayedDay) { displayedDay = C.day(); render(); }
   if (state.focusUntil && Date.now() >= state.focusUntil) { C.endFocus(state); save(); configure(); render(); toast('Sesión completada. Gracias por regalarte este tiempo.'); }
   updateFocusClock();
+  document.dispatchEvent(new Event('pulso:tick'));
   if (gate?.deadline && $('#gate-count')) { const remaining = C.remainingSeconds(gate.deadline); $('#gate-count').textContent = `${String(Math.floor(remaining/60)).padStart(2,'0')}:${String(remaining%60).padStart(2,'0')}`; $('#gate-progress').style.width = `${(60-remaining)/60*100}%`; if (!remaining) { $('#enter-gate').disabled = false; $('#enter-gate').textContent = `Entrar a ${appName(gate.id)}`; $('#gate-hint').textContent = 'El minuto ha pasado. Tú decides qué hacer con el siguiente.'; } }
-},250);
-document.addEventListener('visibilitychange',async()=>{ if (!document.hidden) { await refreshNative(); render(); } });
-window.onNativeResume = async()=>{ await refreshNative(); render(); };
+  schedulePulse();
+}
+function schedulePulse(){
+  clearTimeout(pulseTimer);
+  if(document.hidden)return;
+  const active=state.focusUntil>Date.now() || gate?.deadline>Date.now() || ($('#modal').open && $('#support-count') && state.journey?.active?.deadline>Date.now());
+  pulseTimer=setTimeout(pulse,active?1000:Math.min(60000,Math.max(1000,new Date().setHours(24,0,0,0)-Date.now())));
+}
+document.addEventListener('visibilitychange',async()=>{ schedulePulse(); if (!document.hidden) { pulse(); await refreshNative(); render(); } });
+window.onNativeResume = async()=>{ pulse(); await refreshNative(); render(); };
 window.handleNativeBack = ()=>{ if ($('#modal').open) { if (gate) exitGate(); else closeModal(); return true; } if (view !== 'home') { navigate('home'); return true; } return false; };
 render(); refreshNative().then(()=>{ configure(); render(); if (storageIssue) toast('No se pudieron recuperar los datos anteriores. Puedes importar una copia.'); });

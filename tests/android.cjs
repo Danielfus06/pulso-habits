@@ -22,7 +22,7 @@ function openYouTube() { adb('shell','monkey','-p','com.google.android.youtube',
   // Avoid YouTube's first-run notification dialog becoming the foreground app.
   // This fixture setup is confined to the disposable emulator above.
   adb('shell','pm','grant','com.google.android.youtube','android.permission.POST_NOTIFICATIONS');
-  console.log(execFileSync(adbPath,['-s',serial,'install','-r',path.resolve('release/Pulso-Android-1.5.0-debug.apk')],{encoding:'utf8',timeout:120000}).trim());
+  console.log(execFileSync(adbPath,['-s',serial,'install','-r',path.resolve('release/Pulso-Android-1.6.0-debug.apk')],{encoding:'utf8',timeout:120000}).trim());
   adb('shell','pm','clear','app.pulso.habits');
   adb('shell','am','start','-n','app.pulso.habits/.MainActivity');
   await sleep(2500);
@@ -54,6 +54,19 @@ function openYouTube() { adb('shell','monkey','-p','com.google.android.youtube',
   await page.evaluate(()=>Android.saveKey('pulso-test-key-not-real'));
   assert.equal((await page.evaluate(()=>JSON.parse(Android.status()))).hasKey,true);
   await page.evaluate(()=>Android.saveKey(''));
+  await page.getByRole('button',{name:'Necesito una pausa',exact:true}).click();
+  await page.getByRole('button',{name:'Darme 60 segundos'}).click();
+  assert.equal(await page.locator('#support-finish').isDisabled(),true);
+  await page.reload();await page.getByRole('button',{name:'Necesito una pausa',exact:true}).click();
+  assert.equal(await page.locator('#support-count').count(),1,'Support pause persisted in Android storage');
+  await page.locator('#modal [data-action="close-modal"]').click();
+  await page.getByRole('button',{name:'Mis retos',exact:true}).click();
+  await page.getByRole('button',{name:'Nuevo reto',exact:true}).click();
+  await page.getByLabel('¿Cuál es tu compromiso?').fill('Cena sin móvil');
+  await page.getByLabel('¿Por qué te importa?').fill('Estar presente');
+  await page.getByRole('button',{name:'Crear reto',exact:true}).click();
+  await page.getByRole('button',{name:'He cumplido hoy',exact:true}).click();
+  assert.equal((await page.evaluate(()=>JSON.parse(Android.getState()))).journey.challenges[0].logs.length,1);
   await page.locator('#mobile-nav button[data-view="focus"]').click();
   const catalog = await page.evaluate(()=>JSON.parse(Android.listApps()).apps);
   assert.ok(catalog.length > 3); assert.ok(!catalog.some(x=>['app.pulso.habits','com.android.settings','com.google.android.apps.nexuslauncher'].includes(x.packageName)));
@@ -139,7 +152,7 @@ function openYouTube() { adb('shell','monkey','-p','com.google.android.youtube',
   const runtime = adb('logcat' ,'-d','-s','AndroidRuntime:E');
   assert.ok(!runtime.includes('FATAL EXCEPTION'),'Android crashed: '+runtime);
   await browser.close();
-  console.log('PASS: native minute completed; installed-app discovery, extra app selected and blocked, unselected app allowed, custom duration stored, no Android crashes.');
+  console.log('PASS: native minute, support/challenge persistence, real social usage, installed-app selection/blocking, screen-off query suspension, wake/resume, service stop, no Android crashes.');
 })().catch(error=>{console.error(error);process.exitCode=1;}).finally(async()=>{
   if(attachedBrowser)await attachedBrowser.close().catch(()=>{});
   if(previousScreenTimeout !== undefined) {

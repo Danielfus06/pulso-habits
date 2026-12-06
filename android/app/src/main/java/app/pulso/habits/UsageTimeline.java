@@ -30,5 +30,8 @@ final class UsageTimeline {
     void screen(boolean on,long time) { interactive=on; if (on) openScreen(time); else closeScreen(time); }
     void lock(boolean on,long time) { locked=on; if (on) closeScreen(time); else openScreen(time); }
     void shutdown(long time) { closeScreen(time); interactive=false; }
+    // Startup is not a shutdown: subsequent activity resumes can establish use
+    // even when a device emits SCREEN_INTERACTIVE before DEVICE_STARTUP.
+    void startup(long time) { closeScreen(time); interactive=true; locked=false; }
     void finish() { closeScreen(end); }
 }

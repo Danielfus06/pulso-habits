@@ -1,4 +1,4 @@
-# Pulso 1.5
+# Pulso 1.6
 
 **Tu tiempo. Tu vida. Tu decisión.**
 
@@ -6,10 +6,17 @@ App de hábitos para Android, con una versión de prueba para Windows. Diseño c
 
 ## Novedades de esta versión
 
+- **Necesito una pausa:** botón en la cabecera. Elige tu objetivo, recuerda tu motivo y escribe qué harás en lugar del impulso. Espera 60 segundos y confirma tu siguiente paso. Puedes cerrar y retomar la pausa.
+- **Progreso → Mi semana:** hábitos, días activos, enfoque y uso social de los últimos 7 días. La comparación social necesita registros completos de ambos periodos.
+- **Progreso → Tiempo recuperado:** elige una actividad y confirma minutos ya realizados de enfoque. No se suman dos veces y puedes deshacer una entrada. Pulsa Actualizar minutos si tienes una sesión en curso.
+- **Mis hábitos → Mis retos:** crea un reto de 7, 14 o 30 días, marca hoy y conserva lo logrado aunque falles otro día.
+- Menos actualizaciones de pantalla y consultas repetidas al volver a Android. No se ha cuantificado ahorro de batería en un teléfono físico.
+
+
 - **Nueva interfaz:** inicio con los hábitos antes de los resúmenes de uso, letras y controles más legibles, ventanas de edición adaptadas al móvil y modo oscuro automático según el sistema.
 - **276 frases locales:** tres tonos y grupos para cada tipo de objetivo. Cada grupo rota sin repetir hasta agotarse y recuerda las frases vistas. Las celebraciones mantienen tu objetivo y motivo; la pausa nativa Android también cambia de frase entre aperturas.
-- **Actualización Android:** instala `release/Pulso-Android-1.5.0-release.apk` encima de la versión anterior, sin desinstalar. Conserva una copia desde Ajustes antes de actualizar. La firma de distribución es la misma y no se añaden permisos.
-- **Prueba Windows:** `release/Pulso-Prueba-Windows-1.5.0.exe`. El ejecutable sigue sin firma comercial; si tu Windows no lo abre, utiliza `Probar-Windows.cmd` para probar la interfaz en el navegador.
+- **Actualización Android:** instala `release/Pulso-Android-1.6.0-release.apk` encima de la versión anterior, sin desinstalar. Conserva una copia desde Ajustes antes de actualizar. La firma de distribución es la misma y no se añaden permisos.
+- **Prueba Windows:** `release/Pulso-Prueba-Windows-1.6.0.exe`. El ejecutable sigue sin firma comercial; si tu Windows no lo abre, utiliza `Probar-Windows.cmd` para probar la interfaz en el navegador.
 
 - **Gráfico circular:** en Hoy puedes ver qué parte del total de pantalla corresponde a apps sociales. En Android activa Ajustes → Permisos de Android → Tiempo de uso. Se consulta el propio dispositivo; si usas el emulador, son sus horas, no las de tu teléfono físico.
 - **Tiempo en enfoque:** suma lo que va transcurriendo de todas las sesiones del día. Una sesión de 25 minutos terminada a los 10 suma 10. Si cruza medianoche, cada día recibe su parte. Cerrar Pulso conserva la sesión hasta su final previsto. Es tiempo dedicado a las sesiones, no una garantía de tiempo de redes evitado.
